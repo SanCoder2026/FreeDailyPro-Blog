@@ -23,6 +23,28 @@ def main():
     elif cmd == "budget":
         from .core import llm_budget
         print(json.dumps(llm_budget(), indent=1))
+    elif cmd == "alpaca-check":
+        import os, time
+        from alpaca.trading.client import TradingClient
+        from alpaca.trading.requests import LimitOrderRequest
+        from alpaca.trading.enums import OrderSide, TimeInForce
+        from .data import latest_price
+        c = TradingClient(os.environ["ALPACA_API_KEY"], os.environ["ALPACA_SECRET_KEY"], paper=True)
+        a = c.get_account()
+        print(f"[alpaca] paper account {a.account_number} status={a.status} equity=${float(a.equity):,.2f} "
+              f"buying_power=${float(a.buying_power):,.2f}")
+        for s in ("SOXL", "SOXS"):
+            px, ts = latest_price(s)
+            print(f"[alpaca] {s} last trade ${px:.2f} at {ts}")
+            asset = c.get_asset(s)
+            print(f"[alpaca] {s} tradable={asset.tradable} fractionable={asset.fractionable}")
+        o = c.submit_order(LimitOrderRequest(symbol="SOXL", qty=1, side=OrderSide.BUY, time_in_force=TimeInForce.DAY,
+                                             limit_price=1.00))  # far below market: cannot fill
+        print(f"[alpaca] test order accepted: {o.status}")
+        time.sleep(2)
+        c.cancel_order_by_id(o.id)
+        print(f"[alpaca] test order cancelled: {c.get_order_by_id(o.id).status}")
+        print("[alpaca] CONNECTION OK")
     elif cmd == "news":
         from .core import load_config
         from .news import maybe_update_news

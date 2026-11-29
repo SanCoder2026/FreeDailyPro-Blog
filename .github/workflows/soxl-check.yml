@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip, cache-dependency-path: soxl-auto-trader/requirements.txt }
       - run: pip install -q -r soxl-auto-trader/requirements.txt
-      - name: One Haiku news call (key + model check)
+      - name: Alpaca paper connection check
         env:
           TRADER_STATE: ${{ github.workspace }}/data/state
           TRADER_REPORTS: ${{ github.workspace }}/data/reports
@@ -25,7 +25,7 @@ jobs:
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         working-directory: soxl-auto-trader
-        run: python -m trader.cli news
+        run: python -m trader.cli alpaca-check
       - name: Save state to soxl-bot-data branch
         working-directory: data
         run: |
