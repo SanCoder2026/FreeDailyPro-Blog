@@ -34,7 +34,9 @@ def simulate(daily, on, R, bars, protect=None, pval=0.0, cool=10, trail=0.10):
                     floor = cost * (1 + pval)
                 elif protect == "trail":
                     floor = peak_after * (1 - pval)
-                else:  # ratchet
+                elif protect == "ratchet_last":  # user's version: floor = price of the most recent ladder sale - cushion
+                    floor = cost * (1 + LAD[max(done)][0] - pval)
+                else:  # ratchet: floor = previous level
                     lv = sorted(done)
                     floor = cost * (1 + (LAD[lv[-2]][0] if len(lv) >= 2 else pval))
                 if l <= floor:
@@ -85,6 +87,9 @@ def main(out_dir="research_out"):
     rows += [(f"breakeven +{int(b*100)}%", "breakeven", b) for b in (0.0, 0.05, 0.10)]
     rows += [(f"trail {int(x*100)}% from peak", "trail", x) for x in (0.10, 0.15, 0.20)]
     rows += [("ratchet (floor = previous level; first floor = cost)", "ratchet", 0.0), ("ratchet (first floor = cost+5%)", "ratchet", 0.05)]
+    rows += [(f"ratchet at last sale price, cushion {int(c*100)}%", "ratchet_last", c) for c in (0.0, 0.05, 0.10)]
+    if len(sys.argv) > 1 and sys.argv[1] == "ratchet_only":
+        rows = [rows[0]] + [r for r in rows if r[1] in ("ratchet", "ratchet_last")]
     for name, R, years, ts in [("2004–2026", R0, list(range(2004, 2027)), "1995-01-01"),
                                ("2013–2026 real", R0[R0.index >= "2010-03-12"], list(range(2013, 2027)), "2010-03-12")]:
         f = {k: v.reindex(R.index) for k, v in f0.items()}
@@ -108,7 +113,8 @@ def main(out_dir="research_out"):
             L.append(f"| {label} | {s['cagr']:+.1%} | {s['maxdd']:.0%} | {s['sharpe']:.2f} | {yr('2020-01-01','2021-01-01'):+.0%} | "
                      f"{yr('2022-01-01','2023-01-01'):+.0%} | {yr('2024-01-01','2027-01-01'):+.0%} | {pr} |")
         L.append("")
-    text = "\n".join(L) + "\n"; print(text); (out / "lab12_summary.md").write_text(text)
+    text = "\n".join(L) + "\n"; print(text)
+    (out / ("lab13_ratchet_summary.md" if len(sys.argv) > 1 else "lab12_summary.md")).write_text(text)
 
 
 if __name__ == "__main__":
