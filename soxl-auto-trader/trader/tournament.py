@@ -22,8 +22,13 @@ from .core import REPORTS, ROOT, STATE, load_config, log_learning, now_et, read_
 sys.path.insert(0, str(ROOT / "research"))
 import lab  # noqa: E402
 import lab2  # noqa: E402
+import volume  # noqa: E402
 
-ALL_FAMILIES = {**lab.FAMILIES, "overnight": (lab2.s_overnight, lab2.OVERNIGHT)}
+# Library = price families + overnight + volume-confirmed breakout (lab6: only volume idea that added value;
+# lag=1 = uses yesterday's completed volume, because the 15:45 decision can't see today's full volume).
+# MACD, OBV, CMF, A/D, MFI were tested (lab5) and showed no edge -> not in the live library.
+ALL_FAMILIES = {**lab.FAMILIES, "overnight": (lab2.s_overnight, lab2.OVERNIGHT),
+                "vol_breakout": (volume.s_vol_breakout, {**volume.VOLUME_FAMILIES["vol_breakout"][1], "lag": [1]})}
 TRAIN_START = "2010-03-12"
 
 
@@ -31,6 +36,14 @@ def load_market(df: pd.DataFrame | None = None):
     df = lab.load() if df is None else df
     R = lab.build_returns(df)
     f = lab.feats(df)
+    try:
+        f = volume.add_feats({k: v.reindex(R.index) for k, v in f.items()}, volume.load_soxx(), R.index)
+    except Exception as e:  # volume data unavailable: volume strategies sit in cash
+        print(f"[tournament] SOXX volume unavailable: {e}")
+        f = {k: v.reindex(R.index) for k, v in f.items()}
+        f["has_vol"] = pd.Series(False, index=R.index)
+        for k_ in ("hi20", "hi50", "vratio20"):
+            f[k_] = pd.Series(np.nan, index=R.index)
     R = R[R.index >= TRAIN_START]
     f = {k: v.reindex(R.index) for k, v in f.items()}
     return df, R, f

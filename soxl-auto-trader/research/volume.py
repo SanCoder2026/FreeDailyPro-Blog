@@ -49,7 +49,7 @@ def add_feats(f: dict, soxx: pd.DataFrame, index) -> dict:
     f["vratio20"] = v / v.rolling(20).mean()
     f["hi20"] = sox.rolling(20).max().shift(1)
     f["hi50"] = sox.rolling(50).max().shift(1)
-    f["has_vol"] = v.notna()
+    f["has_vol"] = v.ffill(limit=3).notna()  # live: today's volume not final yet
     return f
 
 
