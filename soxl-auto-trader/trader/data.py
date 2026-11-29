@@ -17,7 +17,38 @@ def _norm(df: pd.DataFrame) -> pd.DataFrame:
     return df[~df.index.duplicated(keep="last")].sort_index()
 
 
-def fetch_bars(symbols: list[str], interval="1h", days=729, prepost=True, retries=3) -> dict[str, pd.DataFrame]:
+def fetch_bars_alpaca(symbols: list[str], days: int) -> dict[str, pd.DataFrame]:
+    """Hourly bars from Alpaca market data (SIP, split/dividend-adjusted, incl. extended hours). History to 2016."""
+    from datetime import datetime, timedelta, timezone
+    from alpaca.data.enums import Adjustment, DataFeed
+    from alpaca.data.historical import StockHistoricalDataClient
+    from alpaca.data.requests import StockBarsRequest
+    from alpaca.data.timeframe import TimeFrame
+    c = StockHistoricalDataClient(os.environ["ALPACA_API_KEY"], os.environ["ALPACA_SECRET_KEY"])
+    end = datetime.now(timezone.utc) - timedelta(minutes=16)  # free plan: SIP data older than 15 min
+    out = {}
+    for feed in (DataFeed.SIP, DataFeed.IEX):
+        try:
+            req = StockBarsRequest(symbol_or_symbols=symbols, timeframe=TimeFrame.Hour, start=end - timedelta(days=days),
+                                   end=end, adjustment=Adjustment.ALL, feed=feed)
+            df = c.get_stock_bars(req).df
+            for sym in symbols:
+                out[sym] = _norm(df.xs(sym, level=0))
+            print(f"[data] alpaca {feed.value}: " + ", ".join(f"{k} {len(v)} bars from {v.index[0].date()}" for k, v in out.items()))
+            return out
+        except Exception as e:
+            print(f"[data] alpaca {feed} bars failed: {e}")
+    raise RuntimeError("alpaca bars unavailable")
+
+
+def fetch_bars(symbols: list[str], interval="1h", days=729, prepost=True, retries=3, long_days: int | None = None) -> dict[str, pd.DataFrame]:
+    """Alpaca when keys are set (long history), else yfinance (~2 years of hourly bars)."""
+    if has_alpaca():
+        try:
+            return fetch_bars_alpaca(symbols, long_days or days)
+        except Exception as e:
+            print(f"[data] falling back to yfinance: {e}")
+        days = min(days, 729)
     import yfinance as yf
     out: dict[str, pd.DataFrame] = {}
     for sym in symbols:

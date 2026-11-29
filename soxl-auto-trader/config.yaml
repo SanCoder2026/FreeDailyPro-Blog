@@ -11,7 +11,8 @@ symbols:
 
 data:
   interval: 1h            # decision bar size
-  history_days: 729       # yfinance hourly limit is ~730 days
+  history_days: 729       # yfinance hourly limit is ~730 days (fallback source)
+  alpaca_history_days: 3950  # Alpaca hourly bars back to ~2016 (primary source when keys are set)
   prepost: true           # include pre/post-market bars
 
 risk:

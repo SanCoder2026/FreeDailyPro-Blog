@@ -86,7 +86,8 @@ def run_learning(bars=None, seed: int | None = None) -> dict:
     bull, bear = cfg["symbols"]["bull"], cfg["symbols"]["bear"]
     brain = load_brain()
     if bars is None:
-        bars = fetch_bars([bull, bear], cfg["data"]["interval"], cfg["data"]["history_days"], cfg["data"]["prepost"])
+        bars = fetch_bars([bull, bear], cfg["data"]["interval"], cfg["data"]["history_days"], cfg["data"]["prepost"],
+                          long_days=cfg["data"].get("alpaca_history_days"))
     ff = features(aligned_pair(bars, bull, bear))
     f = _slice(ff, 200, len(ff))  # drop indicator warm-up
     if not cfg["execution"]["extended_hours"]:  # indicators use all bars; trading happens on regular-session bars only
