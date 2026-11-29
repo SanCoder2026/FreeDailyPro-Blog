@@ -1,0 +1,49 @@
+# SOXL/SOXS self-learning trader — configuration
+# Learned values (strategy params, weights, block rules) live in state/brain.json, not here.
+
+starting_balance: 5000
+goal_balance: 10000
+
+symbols:
+  bull: SOXL        # 3x long semiconductors
+  bear: SOXS        # 3x short semiconductors
+  context: [SOXX, QQQ]   # used for regime/context features
+
+data:
+  interval: 1h            # decision bar size
+  history_days: 729       # yfinance hourly limit is ~730 days
+  prepost: true           # include pre/post-market bars
+
+risk:
+  max_position_pct: 0.95      # max fraction of equity in one ETF
+  vol_target_annual: 0.70     # position scaled so expected vol ~ this
+  daily_loss_limit_pct: 0.06  # flatten + stop new entries for the day
+  max_drawdown_halt_pct: 0.40 # halt 5 trading days, then resume at half size
+  min_trade_usd: 25
+  rebalance_threshold: 0.20   # resize only if target fraction moves this much
+
+costs:
+  slippage_bps_regular: 5
+  slippage_bps_extended: 15   # extended hours spreads are wider
+
+learning:
+  random_candidates: 80
+  train_fraction: 0.75
+  adopt_margin: 0.10          # new params must beat current OOS score by this
+  min_test_trades: 10
+  weight_lookback_bars: 320   # ~20 trading days of hourly bars incl. ext hours
+  hedge_eta: 3.0
+  block_min_trades: 20
+  block_max_winrate: 0.30
+
+llm:
+  enabled: true
+  daily_model: claude-haiku-5-5      # cheap headline scoring
+  weekly_model: claude-sonnet-5-5    # one weekly review
+  news_every_hours: 4
+  max_headlines: 40
+
+execution:
+  extended_hours: true
+  limit_offset_pct: 0.003     # extended-hours limit price offset
+  fill_wait_seconds: 20
