@@ -1,0 +1,212 @@
+{
+ "generated_on": "2026-11-29",
+ "configs": [
+  "cross|a=10,b=250,short=0.0",
+  "cross|a=20,b=100,short=0.0",
+  "cross|a=20,b=200,short=0.0",
+  "overnight|n=200,vmax=0.85,size=0.5",
+  "overnight|n=200,vmax=1.0,size=0.5",
+  "overnight|n=200,vmax=1.0,size=1.0",
+  "sma|n=150,short=0.0",
+  "sma|n=200,short=0.0",
+  "sma|n=250,short=0.0",
+  "vol_breakout|n=20,surge=1.2,hold=20,trend=0,lag=1",
+  "vol_breakout|n=20,surge=1.2,hold=20,trend=200,lag=1",
+  "vol_breakout|n=20,surge=1.5,hold=20,trend=200,lag=1",
+  "voltarget|n=150,target=0.4,short=0.0",
+  "voltarget|n=150,target=0.6,short=0.0",
+  "voltarget|n=150,target=0.8,short=0.0"
+ ],
+ "report": {
+  "cross": {
+   "best_robust_score": 0.892,
+   "kept": [
+    [
+     "cross|a=20,b=200,short=0.0",
+     0.892
+    ],
+    [
+     "cross|a=20,b=100,short=0.0",
+     0.849
+    ],
+    [
+     "cross|a=10,b=250,short=0.0",
+     0.793
+    ]
+   ],
+   "of": 24,
+   "dropped_family": false
+  },
+  "dual": {
+   "best_robust_score": 0.604,
+   "kept": [
+    [
+     "dual|n_long=200,n_short=50,mom_n=20,short=0.5",
+     0.604
+    ],
+    [
+     "dual|n_long=200,n_short=20,mom_n=20,short=0.5",
+     0.532
+    ],
+    [
+     "dual|n_long=200,n_short=50,mom_n=60,short=0.5",
+     0.52
+    ]
+   ],
+   "of": 16,
+   "dropped_family": true
+  },
+  "mom": {
+   "best_robust_score": 0.649,
+   "kept": [
+    [
+     "mom|n=20,short=0.0",
+     0.649
+    ],
+    [
+     "mom|n=60,short=0.0",
+     0.634
+    ],
+    [
+     "mom|n=120,short=0.0",
+     0.5
+    ]
+   ],
+   "of": 12,
+   "dropped_family": true
+  },
+  "overnight": {
+   "best_robust_score": 0.916,
+   "kept": [
+    [
+     "overnight|n=200,vmax=1.0,size=0.5",
+     0.916
+    ],
+    [
+     "overnight|n=200,vmax=1.0,size=1.0",
+     0.854
+    ],
+    [
+     "overnight|n=200,vmax=0.85,size=0.5",
+     0.751
+    ]
+   ],
+   "of": 24,
+   "dropped_family": false
+  },
+  "rsi_dip": {
+   "best_robust_score": 0.565,
+   "kept": [
+    [
+     "rsi_dip|lo=5,n_trend=200,hold=10",
+     0.565
+    ],
+    [
+     "rsi_dip|lo=20,n_trend=100,hold=10",
+     0.561
+    ],
+    [
+     "rsi_dip|lo=5,n_trend=100,hold=5",
+     0.498
+    ]
+   ],
+   "of": 18,
+   "dropped_family": true
+  },
+  "sma": {
+   "best_robust_score": 0.76,
+   "kept": [
+    [
+     "sma|n=200,short=0.0",
+     0.76
+    ],
+    [
+     "sma|n=250,short=0.0",
+     0.703
+    ],
+    [
+     "sma|n=150,short=0.0",
+     0.683
+    ]
+   ],
+   "of": 18,
+   "dropped_family": false
+  },
+  "trend_vix": {
+   "best_robust_score": 0.697,
+   "kept": [
+    [
+     "trend_vix|n=200,vix_max=40,short=0.0",
+     0.697
+    ],
+    [
+     "trend_vix|n=200,vix_max=30,short=0.0",
+     0.645
+    ],
+    [
+     "trend_vix|n=50,vix_max=40,short=0.0",
+     0.621
+    ]
+   ],
+   "of": 24,
+   "dropped_family": true
+  },
+  "trend_vol": {
+   "best_robust_score": 0.694,
+   "kept": [
+    [
+     "trend_vol|n=150,vmax=0.85,short=0.0",
+     0.694
+    ],
+    [
+     "trend_vol|n=200,vmax=0.85,short=0.0",
+     0.655
+    ],
+    [
+     "trend_vol|n=100,vmax=0.85,short=0.0",
+     0.596
+    ]
+   ],
+   "of": 24,
+   "dropped_family": true
+  },
+  "vol_breakout": {
+   "best_robust_score": 1.452,
+   "kept": [
+    [
+     "vol_breakout|n=20,surge=1.2,hold=20,trend=0,lag=1",
+     1.452
+    ],
+    [
+     "vol_breakout|n=20,surge=1.2,hold=20,trend=200,lag=1",
+     1.263
+    ],
+    [
+     "vol_breakout|n=20,surge=1.5,hold=20,trend=200,lag=1",
+     1.127
+    ]
+   ],
+   "of": 36,
+   "dropped_family": false
+  },
+  "voltarget": {
+   "best_robust_score": 0.895,
+   "kept": [
+    [
+     "voltarget|n=150,target=0.4,short=0.0",
+     0.895
+    ],
+    [
+     "voltarget|n=150,target=0.6,short=0.0",
+     0.886
+    ],
+    [
+     "voltarget|n=150,target=0.8,short=0.0",
+     0.853
+    ]
+   ],
+   "of": 24,
+   "dropped_family": false
+  }
+ }
+}
