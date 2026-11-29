@@ -6,10 +6,19 @@ import sys
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "cycle"
     force = "--force" in sys.argv
-    if cmd == "cycle":
+    if cmd == "cycle":  # v2: daily tournament executor
+        from .executor import run_daily_cycle
+        ph = next((a.split("=")[1] for a in sys.argv if a.startswith("--phase=")), None)
+        run_daily_cycle(force_phase=ph)
+    elif cmd == "learn":  # v2: nightly strategy tournament
+        from .tournament import run_tournament
+        b = run_tournament(force_reselect="--reselect" in sys.argv)
+        print(json.dumps({k: b[k] for k in ("chosen", "selected_on", "target", "data_through", "n_configs")}, indent=1))
+        print(json.dumps(b["leaderboard"][:8], indent=1))
+    elif cmd == "cycle-hourly":  # v1 (retired: no edge in 10-year test)
         from .engine import run_cycle
         run_cycle(force=force)
-    elif cmd == "learn":
+    elif cmd == "learn-hourly":
         from .learner import run_learning
         r = run_learning()
         print(json.dumps({"full": r["full"], "oos": r["oos"], "params": r["brain"]["params"],

@@ -64,7 +64,8 @@ def js(name, default=None):
 
 ledger = js("ledger.json", {})
 brain = js("brain.json", {})
-eq, trades, sig, news = csv("equity.csv"), csv("trades.csv"), csv("signals.csv"), csv("news.csv")
+b2 = js("brain_v2.json", {})
+eq, trades, sig, news = csv("equity.csv"), csv("trades.csv"), csv("decisions.csv"), csv("news.csv")
 bt_full, bt_oos = js("backtest_full.json", {}), js("backtest_oos.json", {})
 log_t = fetch("state/learning_log.jsonl") or ""
 learn_log = [json.loads(x) for x in log_t.splitlines() if x.strip()]
@@ -73,7 +74,7 @@ equity = float(eq.equity.iloc[-1]) if len(eq) else START
 st.title("📈 SOXL / SOXS Self-Learning Trader")
 mode = ledger.get("broker", "not started")
 st.caption(f"Paper trading · engine: **{mode}** · last update: {ledger.get('updated', '—')} ET · "
-           f"brain v{brain.get('version', 0)} · refreshes every 5 min")
+           f"engine: strategy tournament v2 · data through {b2.get('data_through', '—')} · refreshes every 5 min")
 if ledger.get("goal_reached"):
     st.success(f"🎯 Goal reached on {ledger['goal_reached'][:10]} — ready to discuss live trading.")
 
@@ -101,7 +102,7 @@ except Exception:
     _used = 0
 st.caption(f"Rules: regular hours only (9:30–4:00 ET) · day trades used {_used}/3 in last 5 business days")
 
-tabs = st.tabs(["Equity", "Trades", "🧠 Learning", "Backtest", "News", "Reports"])
+tabs = st.tabs(["Equity", "Trades", "🏆 Tournament", "🧠 Learning log", "Research", "News", "Reports"])
 
 with tabs[0]:
     if len(eq):
@@ -115,11 +116,12 @@ with tabs[0]:
         fig.update_layout(height=380, margin=dict(l=0, r=0, t=10, b=0), legend=dict(orientation="h"))
         st.plotly_chart(fig, width="stretch")
     else:
-        st.info("Paper trading starts on the first market-hours cycle (weekdays 4:00 am – 8:00 pm ET).")
+        st.info("Paper trading: the bot rebalances once near the close (~3:30–4:00 pm ET) and trims overnight-only positions after the open.")
     if len(sig):
         last = sig.iloc[-1]
-        st.markdown(f"**Latest decision** ({last.ts}): blended signal **{last.raw:+.2f}** → "
-                    f"{ {1: 'SOXL', -1: 'SOXS', 0: 'CASH'}[int(last.dir)] } at {last.frac:.0%} of equity · reason: {last.why}")
+        tot = float(last.total)
+        st.markdown(f"**Latest decision** ({last.ts}, {last.phase}): target **{abs(tot):.0%} of equity in "
+                    f"{'SOXL' if tot > 0 else 'SOXS' if tot < 0 else 'CASH'}** (daily {float(last.daily):+.0%}, overnight-only {float(last.overnight):+.0%})")
 
 with tabs[1]:
     if n:
@@ -133,40 +135,47 @@ with tabs[1]:
         st.info("No closed trades yet.")
 
 with tabs[2]:
-    if brain:
-        st.subheader("Strategy weights (learned)")
-        w = pd.Series(brain.get("weights", {}))
-        st.bar_chart(w)
-        st.subheader("Setups the bot has learned to avoid")
-        st.write(brain.get("blocks") or "None yet — needs ≥20 trades in a setup before judging it.")
-        hist = pd.DataFrame(brain.get("history", []))
-        if len(hist):
-            st.subheader("Out-of-sample score over time")
-            st.line_chart(hist.set_index("ts")[["oos_score"]])
-        with st.expander("Current parameters"):
-            st.json(brain.get("params", {}))
-    st.subheader("Learning log")
-    for x in reversed(learn_log[-40:]):
+    if b2:
+        st.markdown(f"**Capital is split equally across the top {len(b2.get('chosen', []))} strategy families** "
+                    f"(picked {b2.get('selected_on')}, re-picked yearly — the cadence that won walk-forward tests).")
+        for c in b2.get("chosen", []):
+            st.markdown(f"- `{c}`")
+        tg = b2.get("target", {})
+        st.metric("Current target", f"{tg.get('daily', 0) + tg.get('overnight', 0):+.0%} of equity",
+                  f"daily {tg.get('daily', 0):+.0%} · overnight-only {tg.get('overnight', 0):+.0%} (+SOXL / −SOXS)")
+        fam = pd.DataFrame(b2.get("families", {})).T
+        if len(fam):
+            st.subheader("Family champions (nightly re-scored)")
+            st.dataframe(fam.sort_values("score", ascending=False), width="stretch")
+        lb = pd.DataFrame(b2.get("leaderboard", []))
+        if len(lb):
+            st.subheader(f"Leaderboard — top 20 of {b2.get('n_configs')} configs")
+            st.dataframe(lb, width="stretch", hide_index=True)
+        te = csv("tournament_equity_monthly.csv")
+        if len(te):
+            te = te.rename(columns={te.columns[0]: "date"}).set_index("date")
+            st.caption("Chosen portfolio vs SOXL since 2010 — IN-SAMPLE (picked with hindsight); see Research tab for honest walk-forward numbers")
+            st.line_chart(te, height=260)
+    else:
+        st.info("Tournament runs nightly.")
+
+with tabs[3]:
+    for x in reversed(learn_log[-60:]):
         st.markdown(f"**{x['ts'][:16]}** · `{x['type']}` — {x['detail']}")
         if x.get("evidence"):
             with st.expander("evidence"):
                 st.json(x["evidence"])
 
-with tabs[3]:
-    if bt_full:
-        st.markdown("Walk-forward backtest on ~2 years of hourly bars incl. pre/post-market, $5,000 start, "
-                    "with slippage. **Out-of-sample** = newest 25%, never used for tuning — the honest number.")
-        rows = ["total_return", "buy_hold_soxl_return", "win_rate", "trades", "avg_win_usd", "avg_loss_usd",
-                "profit_factor", "max_drawdown", "sharpe"]
-        st.dataframe(pd.DataFrame({"Full period": bt_full, "Out-of-sample": bt_oos}).loc[rows], width="stretch")
-        be = csv("backtest_equity.csv")
-        if len(be):
-            be = be.rename(columns={be.columns[0]: "date"})
-            st.line_chart(be.set_index("date")[["equity", "soxl_buy_hold"]])
-    else:
-        st.info("Backtest runs nightly; first results appear after the first learning run.")
-
 with tabs[4]:
+    st.markdown("Walk-forward research: every year, strategies are chosen using only earlier data, then traded on the "
+                "unseen year. These are the honest numbers the bot's design is based on.")
+    for name in ("lab3_summary.md", "lab2_summary.md", "lab4_summary.md", "research_summary.md"):
+        t = fetch(f"research/{name}")
+        if t:
+            with st.expander(name.replace("_summary.md", "").upper(), expanded=name == "lab3_summary.md"):
+                st.markdown(t)
+
+with tabs[5]:
     spend = js("llm_spend.json", {})
     if spend:
         budget = 100.0
@@ -189,7 +198,7 @@ with tabs[4]:
     else:
         st.info("News scoring starts once ANTHROPIC_API_KEY is set.")
 
-with tabs[5]:
+with tabs[6]:
     reps = list_reports()
     if reps:
         pick = st.selectbox("Report", reps)

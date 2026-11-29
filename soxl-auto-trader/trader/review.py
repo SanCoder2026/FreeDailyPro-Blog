@@ -37,26 +37,29 @@ def paper_metrics(cfg) -> dict:
 
 
 def summary(cfg) -> dict:
-    brain = load_brain()
+    from .tournament import ALL_FAMILIES, load_brain as load_v2
+    b2 = load_v2()
+    brain = {"params": {}, "weights": {}, "blocks": []}
     week_ago = (now_et() - pd.Timedelta(days=7)).isoformat()
     logs = [{"type": x["type"], "detail": x["detail"]} for x in read_jsonl("learning_log.jsonl") if x["ts"] >= week_ago][-15:]
     news = pd.read_csv(STATE / "news.csv").tail(20) if (STATE / "news.csv").exists() else pd.DataFrame()
     return {
         "paper": paper_metrics(cfg),
-        "backtest_out_of_sample": read_json("backtest_oos.json", {}),
-        "params": brain["params"], "weights": brain["weights"], "blocked_setups": brain["blocks"],
-        "setup_stats": dict(list(read_json("bucket_stats.json", {}).items())[:12]),
+        "tournament": {k: b2.get(k) for k in ("chosen", "selected_on", "target", "families", "leaderboard",
+                                                "portfolio_stats_since_2010_IN_SAMPLE")},
+        "families_and_param_grids": {fm: {k: v for k, v in pr.items()} for fm, (fn, pr) in ALL_FAMILIES.items()},
         "learning_log_last_week": logs,
         "news_recent": news[["ts", "score", "drivers"]].to_dict(orient="records") if len(news) else [],
-        "param_space": {k: [min(v), max(v)] for k, v in SPACE.items()},
     }
 
 
 PROMPT = """You are the weekly reviewer for an automated SOXL/SOXS paper-trading system ($5,000 start, goal $10,000).
-Be honest and skeptical: small samples, luck, and overfitting are real risks; leveraged-ETF decay is real.
-Write a concise markdown report (<= 400 words) with sections: Performance, What the system learned, What is not working,
-Risks next week, Suggested experiments. Then end with ONE fenced ```json block: {"proposals": [ {param: value, ...} ]}
-with 0-3 partial parameter overrides inside param_space. Data:
+It runs a strategy tournament: daily-bar strategy families compete; capital goes to the top-3 families, re-selected yearly
+(the cadence that won walk-forward tests 2000-2026). Be honest and skeptical: small samples, luck, overfitting,
+leveraged-ETF decay. Write concise markdown (<= 400 words): Performance, Tournament standings, What is not working,
+Risks next week, Suggested experiments. Then ONE fenced ```json block:
+{"proposals": [ {"family": "<existing family>", "params": {<all params of that family>}} ]}
+with 0-3 NEW parameter combinations (values may lie between/beyond the grid) worth adding to the tournament. Data:
 """
 
 
@@ -70,8 +73,7 @@ def _proposals(text):
 
 POSTMORTEM = """You do the nightly post-mortem for an automated SOXL/SOXS paper trader. Look at today's decisions and
 closed trades: which entries/exits were good or bad and why (signal components, session, volatility, news).
-Be concrete and skeptical; one day is a tiny sample. <= 200 words markdown. Then ONE ```json block:
-{"proposals": [ {param: value, ...} ]} with 0-2 partial overrides inside param_space, or [] if nothing is warranted. Data:
+Be concrete and skeptical; one day is a tiny sample. <= 200 words markdown, no JSON. Data:
 """
 
 
@@ -83,7 +85,7 @@ def run_postmortem() -> str | None:
         print("[postmortem] skipped (no key or budget saver mode)")
         return None
     today = now_et().date().isoformat()
-    sig = pd.read_csv(STATE / "signals.csv") if (STATE / "signals.csv").exists() else pd.DataFrame()
+    sig = pd.read_csv(STATE / "decisions.csv") if (STATE / "decisions.csv").exists() else pd.DataFrame()
     tr = pd.read_csv(STATE / "trades.csv") if (STATE / "trades.csv").exists() else pd.DataFrame()
     sig = sig[sig.ts.astype(str).str.startswith(today)] if len(sig) else sig
     tr = tr[tr.exit_time.astype(str).str.startswith(today)] if len(tr) else tr
@@ -94,8 +96,7 @@ def run_postmortem() -> str | None:
     news = news[news.ts.astype(str).str.startswith(today)] if len(news) else news
     data = {"date": today, "decisions": sig.tail(40).to_dict(orient="records"), "closed_trades": tr.to_dict(orient="records"),
             "news": news[["ts", "score", "event_risk", "drivers"]].to_dict(orient="records") if len(news) else [],
-            "params": load_brain()["params"], "weights": load_brain()["weights"],
-            "param_space": {k: [min(v), max(v)] for k, v in SPACE.items()}}
+            "tournament_picks": __import__("trader.tournament", fromlist=["x"]).load_brain().get("chosen")}
     try:
         text, usage = claude_call(cfg["llm"]["postmortem_model"], 900,
                                   [{"role": "user", "content": POSTMORTEM + json.dumps(data, separators=(",", ":"), default=str)}],
@@ -103,15 +104,12 @@ def run_postmortem() -> str | None:
     except BudgetExceeded as e:
         print(f"[postmortem] {e}")
         return None
-    props = _proposals(text)
-    brain = load_brain()
-    brain["proposals"] = (brain.get("proposals", []) + props)[-5:]
-    write_json("brain.json", brain)
+    props = []
     body = re.sub(r"```json.*?```", "", text, flags=re.S).strip()
     (REPORTS / f"postmortem_{today}.md").write_text(
         f"# Nightly post-mortem — {today}\n\n{body}\n\n---\n*{cfg['llm']['postmortem_model']} · "
-        f"{usage.input_tokens}+{usage.output_tokens} tokens · {len(props)} proposal(s) queued for backtest tonight*\n")
-    log_learning("postmortem", f"Claude post-mortem of today's {len(tr)} trade(s); {len(props)} proposal(s) queued", {"proposals": props})
+        f"{usage.input_tokens}+{usage.output_tokens} tokens · notes only*\n")
+    log_learning("postmortem", f"Claude post-mortem of today's {len(tr)} closed trade(s)", {"proposals": props})
     return body
 
 
@@ -131,12 +129,17 @@ def run_review() -> str | None:
         print(f"[review] {e}")
         return None
     proposals = _proposals(text)
-    brain = load_brain()
-    brain["proposals"] = (brain.get("proposals", []) + proposals)[-5:]
-    write_json("brain.json", brain)
+    from .tournament import ALL_FAMILIES
+    from .tournament import load_brain as load_v2
+    b2 = load_v2()
+    ok = [p for p in proposals if isinstance(p, dict) and p.get("family") in ALL_FAMILIES and
+          set(p.get("params", {})) == set(ALL_FAMILIES[p["family"]][1])]
+    b2["candidates"] = (b2.get("candidates", []) + ok)[-8:]
+    write_json("brain_v2.json", b2)
+    proposals = ok
     report = re.sub(r"```json.*?```", "", text, flags=re.S).strip()
     report += f"\n\n---\n*Claude {cfg['llm']['weekly_model']} · {usage.input_tokens}+{usage.output_tokens} tokens · " \
-              f"{len(proposals)} proposal(s) queued for out-of-sample testing tonight.*\n"
+              f"{len(proposals)} candidate strategy config(s) entered into tonight's tournament.*\n"
     (REPORTS / f"weekly_{d}.md").write_text(f"# Weekly AI review — {d}\n\n" + report)
     from .core import log_learning
     log_learning("weekly_review", f"Claude weekly review written; {len(proposals)} parameter proposal(s) queued for testing",

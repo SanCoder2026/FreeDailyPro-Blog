@@ -1,0 +1,186 @@
+"""Daily executor for the tournament bot (runs every 15 min, 9:30–4:00 ET; acts in two windows).
+
+  * close window (15:25–15:59 ET, once a day): compute today's target from the yearly-chosen strategies
+    using today's near-close price; hold = daily part + overnight-only part
+  * morning window (9:30–10:59 ET, once a day): remove the overnight-only part (bought yesterday, so
+    selling is NOT a day trade)
+By design this uses no day trades; a guard still enforces max 3 per rolling 5 business days.
+"""
+from __future__ import annotations
+
+from datetime import time as dtime
+
+import numpy as np
+import pandas as pd
+
+from .broker import make_broker
+from .core import load_config, log_learning, now_et, read_json, session_of, write_json
+from .data import latest_price
+from .engine import TRADE_COLS, _append_csv, default_ledger
+
+
+def _provisional_market(now):
+    """Daily history + a provisional 'today' row from the current SOX level (so signals use today's near-close)."""
+    import yfinance as yf
+
+    from . import tournament
+    df = tournament.lab.load()
+    today = pd.Timestamp(now.date())
+    if df.index[-1] < today:
+        try:
+            px = yf.Ticker("^SOX").history(period="1d", interval="5m")["Close"].iloc[-1]
+        except Exception:
+            soxx_now, _ = latest_price("SOXX")
+            prev = yf.Ticker("SOXX").history(period="5d", interval="1d")["Close"]
+            px = df["sox"].iloc[-1] * soxx_now / float(prev[prev.index.date < now.date()].iloc[-1])
+        row = df.iloc[-1:].copy()
+        row.index = [today]
+        row["sox"] = float(px)
+        df = pd.concat([df, row])
+    return tournament.load_market(df)
+
+
+def run_daily_cycle(force_phase: str | None = None) -> dict:
+    cfg = load_config()
+    bull, bear = cfg["symbols"]["bull"], cfg["symbols"]["bear"]
+    R_ = cfg["risk"]
+    now = now_et()
+    sess = session_of(now)
+    if sess != "regular" and not force_phase:
+        print(f"[daily] outside regular hours ({now:%a %H:%M} ET)")
+        return {"status": "closed"}
+    from .tournament import load_brain, target_from
+    brain = load_brain()
+    if not brain.get("chosen"):
+        print("[daily] no tournament picks yet — run `learn` first")
+        return {"status": "no-brain"}
+
+    st = read_json("ledger.json", None) or default_ledger(cfg)
+    st.setdefault("day_trades", [])
+    prices = {}
+    for s in (bull, bear):
+        prices[s], ts = latest_price(s)
+        if not force_phase and (now - ts.to_pydatetime()).total_seconds() > 25 * 60:
+            print(f"[daily] stale price for {s} ({ts}) — holiday/halt? skipping")
+            return {"status": "stale"}
+    broker = make_broker(cfg)
+    try:
+        from .news import maybe_update_news
+        maybe_update_news(cfg)  # logged as research data; not yet a trading input (no history to validate)
+    except Exception as e:
+        print(f"[news] skipped: {e}")
+
+    today = now.date().isoformat()
+    pos = st["position"]
+    max_dt = int(R_.get("max_day_trades", 3))
+
+    def equity():
+        return st["cash"] + (pos["qty"] * prices[pos["symbol"]] if pos else 0.0)
+
+    def dt_used():
+        return sum(1 for x in st["day_trades"] if np.busday_count(x, today) < 5)
+
+    def bought_today():
+        return bool(pos) and str(pos.get("last_buy", pos["entry_time"]))[:10] == today
+
+    def sell(qty, reason):
+        nonlocal pos
+        if bought_today():
+            if dt_used() >= max_dt:
+                print(f"[daily] sell deferred: day-trade limit ({dt_used()}/{max_dt})")
+                return False
+        was_same_day = bought_today()
+        fill = broker.order(pos["symbol"], "sell", qty, prices[pos["symbol"]], sess)
+        if not fill:
+            return False
+        st["cash"] += fill.qty * fill.price
+        pos["pnl"] += fill.qty * (fill.price - pos["basis"])
+        pos["qty"] -= fill.qty
+        if was_same_day:
+            st["day_trades"] = (st["day_trades"] + [today])[-20:]
+            log_learning("risk", f"Day trade used ({dt_used()}/{max_dt}): {reason}")
+        if pos["qty"] <= 1e-6:
+            _append_csv("trades.csv", dict(pos, exit_time=now.isoformat(timespec="seconds"), exit_px=fill.price, reason=reason,
+                                           pnl_pct=pos["pnl"] / pos["cost"] if pos["cost"] else 0, broker=fill.broker,
+                                           qty=pos["orig_qty"]), TRADE_COLS)
+            print(f"[daily] CLOSED {pos['symbol']} pnl ${pos['pnl']:.2f} ({reason})")
+            pos = st["position"] = None
+        return True
+
+    def buy(sym, usd, ctx):
+        nonlocal pos
+        usd = min(usd, st["cash"] * 0.995)
+        if usd < R_["min_trade_usd"]:
+            return
+        fill = broker.order(sym, "buy", usd / prices[sym], prices[sym], sess)
+        if not fill:
+            return
+        st["cash"] -= fill.qty * fill.price
+        if pos:
+            pos["basis"] = (pos["basis"] * pos["qty"] + fill.price * fill.qty) / (pos["qty"] + fill.qty)
+            pos["qty"] += fill.qty; pos["orig_qty"] += fill.qty; pos["cost"] += fill.qty * fill.price
+        else:
+            pos = st["position"] = dict(symbol=sym, side=sym, dir=1 if sym == bull else -1, qty=fill.qty, orig_qty=fill.qty,
+                                        entry_px=fill.price, basis=fill.price, cost=fill.qty * fill.price, pnl=0.0,
+                                        entry_time=now.isoformat(timespec="seconds"), **ctx)
+        pos["last_buy"] = now.isoformat(timespec="seconds")
+        print(f"[daily] BUY {sym} {fill.qty:.4f} @ {fill.price:.2f}")
+
+    def rebalance(frac, reason, ctx):
+        frac = float(np.clip(frac, -0.98, 0.98))
+        sym = bull if frac > 0 else bear
+        if pos and (frac == 0 or pos["symbol"] != sym):
+            if not sell(pos["qty"], reason):
+                return
+        if frac == 0:
+            return
+        target_usd = abs(frac) * equity()
+        cur_usd = pos["qty"] * prices[sym] if pos else 0.0
+        diff = target_usd - cur_usd
+        if abs(diff) < max(R_["min_trade_usd"], 0.02 * equity()):
+            return
+        if diff > 0:
+            buy(sym, diff, ctx)
+        else:
+            sell(-diff / prices[sym], reason)
+
+    t = now.time()
+    phase = force_phase
+    if not phase:
+        if dtime(15, 25) <= t < dtime(16, 0) and st.get("closed_on") != today:
+            phase = "close"
+        elif dtime(9, 30) <= t < dtime(11, 0) and st.get("unwound_on") != today and st.get("overnight_part"):
+            phase = "morning"
+    decision = None
+    if phase == "close":
+        _, R, f = _provisional_market(now)
+        tg = target_from(brain["chosen"], f)
+        total = tg["daily"] + tg["overnight"]
+        ctx = dict(session=sess, vol_bucket="", raw=round(total, 3), bucket="tournament")
+        rebalance(total, "rebalance_close", ctx)
+        st.update(closed_on=today, daily_part=tg["daily"], overnight_part=tg["overnight"])
+        decision = dict(ts=now.isoformat(timespec="seconds"), phase="close", daily=tg["daily"], overnight=tg["overnight"],
+                        total=round(total, 3), parts=str(tg["parts"]))
+    elif phase == "morning":
+        ctx = dict(session=sess, vol_bucket="", raw=st.get("daily_part", 0), bucket="tournament")
+        rebalance(st.get("daily_part", 0.0), "overnight_exit", ctx)
+        st.update(unwound_on=today, overnight_part=0.0)
+        decision = dict(ts=now.isoformat(timespec="seconds"), phase="morning", daily=st.get("daily_part", 0), overnight=0,
+                        total=st.get("daily_part", 0), parts="")
+    if decision:
+        _append_csv("decisions.csv", decision, list(decision))
+        print(f"[daily] {decision}")
+
+    eq = equity()
+    st["peak"] = max(st.get("peak", eq), eq)
+    _append_csv("equity.csv", dict(ts=now.isoformat(timespec="seconds"), equity=round(eq, 2), cash=round(st["cash"], 2),
+                                   position=pos["symbol"] if pos else "CASH", qty=round(pos["qty"], 6) if pos else 0,
+                                   bull_px=prices[bull], bear_px=prices[bear], session=sess, broker=broker.name),
+                ["ts", "equity", "cash", "position", "qty", "bull_px", "bear_px", "session", "broker"])
+    if eq >= cfg["goal_balance"] and not st.get("goal_reached"):
+        st["goal_reached"] = now.isoformat()
+        log_learning("milestone", f"GOAL REACHED: paper equity ${eq:,.2f}")
+    st.update(position=pos, updated=now.isoformat(timespec="seconds"), broker=broker.name, engine="tournament-v2")
+    write_json("ledger.json", st)
+    print(f"[daily] equity ${eq:,.2f} position {pos['symbol'] if pos else 'CASH'} phase {phase}")
+    return {"status": "ok", "equity": eq, "phase": phase}

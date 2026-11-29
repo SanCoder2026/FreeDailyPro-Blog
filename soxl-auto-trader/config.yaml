@@ -4,6 +4,11 @@
 starting_balance: 5000
 goal_balance: 10000
 
+engine: tournament-v2   # daily strategy tournament (v1 hourly engine retired after 10-year test showed no edge)
+tournament:
+  top_k: 3              # equal-weight the top-3 strategy families (best rule in walk-forward 2000-2026)
+  reselect: yearly      # tested: yearly +17.1%/yr vs quarterly +9.8%, monthly +10.7% (2013-26 OOS)
+
 symbols:
   bull: SOXL        # 3x long semiconductors
   bear: SOXS        # 3x short semiconductors
