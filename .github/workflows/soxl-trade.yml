@@ -1,8 +1,7 @@
 name: soxl-trade-cycle
 on:
   schedule:
-    - cron: "*/15 8-23 * * 1-5"   # covers 4:00 am - 8:00 pm New York (EST/EDT)
-    - cron: "*/15 0-1 * * 2-6"
+    - cron: "*/15 13-21 * * 1-5"   # covers 9:30 am - 4:00 pm New York (EST/EDT); gate below trims
   workflow_dispatch:
 concurrency: { group: soxl-bot-state, cancel-in-progress: false }
 permissions: { contents: write }
@@ -16,7 +15,7 @@ jobs:
         id: gate
         run: |
           d=$(TZ=America/New_York date +%u); hm=$(TZ=America/New_York date +%H%M)
-          if { [ "$d" -le 5 ] && [ "$hm" -ge 0400 ] && [ "$hm" -lt 2000 ]; } || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "open=1" >> $GITHUB_OUTPUT; else echo "outside 4am-8pm ET weekdays"; fi
+          if { [ "$d" -le 5 ] && [ "$hm" -ge 0930 ] && [ "$hm" -lt 1600 ]; } || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "open=1" >> $GITHUB_OUTPUT; else echo "outside 9:30am-4pm ET weekdays (regular hours only)"; fi
       - if: steps.gate.outputs.open == '1'
         uses: actions/checkout@v4
       - if: steps.gate.outputs.open == '1'

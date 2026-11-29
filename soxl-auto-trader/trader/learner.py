@@ -89,6 +89,10 @@ def run_learning(bars=None, seed: int | None = None) -> dict:
         bars = fetch_bars([bull, bear], cfg["data"]["interval"], cfg["data"]["history_days"], cfg["data"]["prepost"])
     ff = features(aligned_pair(bars, bull, bear))
     f = _slice(ff, 200, len(ff))  # drop indicator warm-up
+    if not cfg["execution"]["extended_hours"]:  # indicators use all bars; trading happens on regular-session bars only
+        g = f[f["session"] == "regular"].copy()
+        g.attrs = dict(f.attrs, bpd=float(pd.Series(1, index=g.index).groupby(g.index.date).sum().median()))
+        f = g
     news = news_series()
     news_days = int(news.index.normalize().nunique()) if len(news) else 0
     cur = brain["params"]

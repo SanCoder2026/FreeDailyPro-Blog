@@ -40,6 +40,17 @@ def simulate(f: pd.DataFrame, p: dict, risk: dict, costs: dict, weights: dict,
     prev_dir, cool_until, cool_dir = 0, -1, 0
     peak, day, day_start, day_blocked = start_equity, None, start_equity, False
     halt_until, scale_until = -1, -1
+    max_dt = int(risk.get("max_day_trades", 99))  # day trades allowed per rolling 5 business days
+    dts, entry_day = [], None
+
+    def dt_used(i):
+        return sum(1 for x in dts if np.busday_count(x, days[i]) < 5)
+
+    def can_close(i, protective):
+        """Same-day exits are day trades. Protective exits may use the last one; signal exits may not."""
+        if not side or entry_day != days[i]:
+            return True
+        return dt_used(i) < (max_dt if protective else max_dt - 1)
 
     def slip(i):
         return slip_r if sess[i] == "regular" else slip_x
@@ -47,6 +58,8 @@ def simulate(f: pd.DataFrame, p: dict, risk: dict, costs: dict, weights: dict,
     def close_pos(i, px, reason):
         nonlocal cash, side, qty, trade, prev_dir
         fill = px * (1 - slip(i))
+        if entry_day == days[i]:
+            dts.append(days[i])
         cash += qty * fill
         trade["pnl"] += qty * (fill - basis)
         trade.update(exit_time=f.index[i], exit_px=fill, reason=reason)
@@ -64,11 +77,16 @@ def simulate(f: pd.DataFrame, p: dict, risk: dict, costs: dict, weights: dict,
             pending = None
             equity_now = cash + (qty * O[side][i] if side else 0)
             if side and tdir != side:
-                close_pos(i, O[side][i], "signal" if tdir == 0 else "flip")
+                if can_close(i, bool(ctx.get("protective"))):
+                    close_pos(i, O[side][i], ctx.get("protective") or ("signal" if tdir == 0 else "flip"))
+                else:
+                    tdir = side  # hold overnight rather than burn a day trade
+                    tfrac = 0.0
             if tdir != 0 and tfrac > 0:
                 target_usd = equity_now * tfrac
                 px = O[tdir][i] * (1 + slip(i))
-                if side == 0 and target_usd >= risk["min_trade_usd"]:
+                if side == 0 and target_usd >= risk["min_trade_usd"] and dt_used(i) < max_dt:
+                    entry_day = days[i]
                     qty = target_usd / px
                     cash -= qty * px
                     side, basis, hiw = tdir, px, px
@@ -86,7 +104,7 @@ def simulate(f: pd.DataFrame, p: dict, risk: dict, costs: dict, weights: dict,
                             cash -= dq * buy_px
                             trade["cost"] += dq * buy_px
                             qty += dq
-                        else:
+                        elif entry_day != days[i]:  # a same-day partial sell would be a day trade
                             sell_px = O[side][i] * (1 - slip(i))
                             cash += -dq * sell_px
                             trade["pnl"] += -dq * (sell_px - basis)
@@ -94,7 +112,9 @@ def simulate(f: pd.DataFrame, p: dict, risk: dict, costs: dict, weights: dict,
         # 2) intrabar stop / target on the held ETF
         if side:
             o, h, l = O[side][i], H[side][i], L[side][i]
-            if l <= stop:  # stops become market orders: assume extra slippage
+            if not can_close(i, True):  # day-trade limit reached: hold to the next session
+                hiw = max(hiw, h)
+            elif l <= stop:  # stops become market orders: assume extra slippage
                 close_pos(i, min(o, stop) * (1 - slip(i)), "stop")
                 cool_until, cool_dir = i + p["cooldown"], prev_dir
                 prev_dir = 0
@@ -110,9 +130,9 @@ def simulate(f: pd.DataFrame, p: dict, risk: dict, costs: dict, weights: dict,
         # 3) kill switches
         peak = max(peak, equity)
         if side and equity < day_start * (1 - risk["daily_loss_limit_pct"]):
-            pending, day_blocked = (0, 0.0, {}), True
+            pending, day_blocked = (0, 0.0, {"protective": "daily_loss_limit"}), True
         if equity < peak * (1 - risk["max_drawdown_halt_pct"]) and halt_until < i:
-            pending = (0, 0.0, {}) if side else None
+            pending = (0, 0.0, {"protective": "drawdown_halt"}) if side else None
             halt_until, scale_until = i + int(5 * bpd), i + int(25 * bpd)
             peak = equity
         if pending is not None or i == n - 1:

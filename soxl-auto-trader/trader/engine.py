@@ -71,11 +71,28 @@ def run_cycle(force: bool = False) -> dict:
         return st["cash"] + (pos["qty"] * prices[pos["symbol"]] if pos else 0.0)
 
     today = now.date().isoformat()
+    max_dt = int(R.get("max_day_trades", 99))
+    st.setdefault("day_trades", [])
+
+    def dt_used():
+        import numpy as np
+        return sum(1 for x in st["day_trades"] if np.busday_count(x, today) < 5)
+
+    def same_day():
+        return bool(pos) and str(pos["entry_time"])[:10] == today
+
     if st["day"] != today:
         st.update(day=today, day_start=equity(), day_blocked=False)
 
     def close(reason):
         nonlocal pos
+        if same_day():
+            protective = reason in ("stop", "target", "daily_loss_limit", "drawdown_halt")
+            if dt_used() >= (max_dt if protective else max_dt - 1):
+                print(f"[cycle] {reason} exit deferred: would exceed {max_dt} day trades in 5 business days "
+                      f"({dt_used()} used) — holding to next session")
+                return False
+        was_same_day = same_day()
         fill = broker.order(pos["symbol"], "sell", pos["qty"], prices[pos["symbol"]], sess)
         if fill is None:
             print(f"[cycle] sell {pos['symbol']} not filled; will retry next cycle")
@@ -85,6 +102,9 @@ def run_cycle(force: bool = False) -> dict:
         pos["qty"] -= fill.qty
         if pos["qty"] > 1e-6:  # partial fill — keep remainder
             return False
+        if was_same_day:
+            st["day_trades"] = (st["day_trades"] + [today])[-20:]
+            log_learning("risk", f"Day trade used ({dt_used()}/{max_dt} in last 5 business days): {reason} exit of same-day {pos['symbol']}")
         row = dict(pos, exit_time=now.isoformat(timespec="seconds"), exit_px=fill.price, reason=reason,
                    pnl_pct=pos["pnl"] / pos["cost"] if pos["cost"] else 0, broker=fill.broker,
                    qty=pos["orig_qty"], entry_px=pos["entry_px"])
@@ -96,6 +116,9 @@ def run_cycle(force: bool = False) -> dict:
     def open_(d, frac, ctx):
         nonlocal pos
         sym = sym_of[d]
+        if dt_used() >= max_dt:
+            print(f"[cycle] no new entry: {max_dt} day trades already used in the last 5 business days")
+            return
         usd = equity() * frac
         if usd < R["min_trade_usd"] or usd > st["cash"] + 1e-6:
             usd = min(usd, st["cash"])
@@ -176,6 +199,8 @@ def run_cycle(force: bool = False) -> dict:
             if abs(frac - cur_frac) > R["rebalance_threshold"]:
                 dq = (frac - cur_frac) * equity() / prices[pos["symbol"]]
                 side = "buy" if dq > 0 else "sell"
+                if side == "sell" and same_day():
+                    dq = 0  # a same-day partial sell would count as a day trade
                 if side == "buy":
                     dq = min(dq, st["cash"] / prices[pos["symbol"]])
                 fill = broker.order(pos["symbol"], side, abs(dq), prices[pos["symbol"]], sess) if abs(dq) > 0 else None

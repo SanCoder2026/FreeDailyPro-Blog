@@ -21,6 +21,7 @@ risk:
   max_drawdown_halt_pct: 0.40 # halt 5 trading days, then resume at half size
   min_trade_usd: 25
   rebalance_threshold: 0.20   # resize only if target fraction moves this much
+  max_day_trades: 3           # user rule: never more than 3 day trades per rolling 5 business days
 
 costs:
   slippage_bps_regular: 5
@@ -55,6 +56,6 @@ llm:
     claude-opus-5-5: [4.0, 20.0]
 
 execution:
-  extended_hours: true
+  extended_hours: false      # user rule: trade only 9:30am-4pm ET for now
   limit_offset_pct: 0.003     # extended-hours limit price offset
   fill_wait_seconds: 20

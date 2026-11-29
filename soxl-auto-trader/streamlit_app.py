@@ -93,6 +93,13 @@ k2.metric("Avg win", f"${wins.pnl.mean():,.0f}" if len(wins) else "—")
 k3.metric("Avg loss", f"${loss.pnl.mean():,.0f}" if len(loss) else "—")
 dd = float((eq.equity / eq.equity.cummax() - 1).min()) if len(eq) else 0
 k4.metric("Max drawdown", f"{dd:.1%}")
+try:
+    import numpy as _np
+    _today = pd.Timestamp.now(tz="America/New_York").date().isoformat()
+    _used = sum(1 for x in ledger.get("day_trades", []) if _np.busday_count(x, _today) < 5)
+except Exception:
+    _used = 0
+st.caption(f"Rules: regular hours only (9:30–4:00 ET) · day trades used {_used}/3 in last 5 business days")
 
 tabs = st.tabs(["Equity", "Trades", "🧠 Learning", "Backtest", "News", "Reports"])
 
