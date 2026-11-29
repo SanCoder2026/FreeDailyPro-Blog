@@ -105,11 +105,12 @@ def s_mfi_dip(f, n, lo, trend, hold):
     return pd.Series(pos, index=f["c"].index).where(f["has_vol"], 0.0)
 
 
-def s_vol_breakout(f, n, surge, hold, trend):
-    """New n-day high on volume > surge x average; hold `hold` days (renewed by new signals)."""
-    sig = ((f["c"] > f[f"hi{n}"]) & (f["vratio20"] > surge)).to_numpy().copy()
+def s_vol_breakout(f, n, surge, hold, trend, lag=0):
+    """New n-day high on volume > surge x average; hold `hold` days (renewed by new signals).
+    lag=1 uses only yesterday's completed volume/price (live decision at 15:45 can't see today's full volume)."""
+    sig = ((f["c"] > f[f"hi{n}"]) & (f["vratio20"] > surge)).shift(lag).fillna(False).to_numpy().copy()
     if trend:
-        sig &= (f["c"] > f[f"sma{trend}"]).values
+        sig &= (f["c"] > f[f"sma{trend}"]).shift(lag).fillna(False).to_numpy()
     pos = np.zeros(len(sig)); left = 0
     for i in range(len(sig)):
         left = hold if sig[i] else max(left - 1, 0)
@@ -123,5 +124,5 @@ VOLUME_FAMILIES = {
     "cmf": (s_cmf, {"n": [10, 20, 50], "th": [-0.05, 0.0, 0.05], "trend": [0, 200]}),
     "ad": (s_ad, {"n": [20, 50], "trend": [0, 100, 200]}),
     "mfi_dip": (s_mfi_dip, {"n": [5, 14], "lo": [10, 20, 30], "trend": [100, 200], "hold": [3, 5, 10]}),
-    "vol_breakout": (s_vol_breakout, {"n": [20, 50], "surge": [1.2, 1.5, 2.0], "hold": [5, 10, 20], "trend": [0, 200]}),
+    "vol_breakout": (s_vol_breakout, {"n": [20, 50], "surge": [1.2, 1.5, 2.0], "hold": [5, 10, 20], "trend": [0, 200], "lag": [0, 1]}),
 }

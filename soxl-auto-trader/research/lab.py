@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+RF = None               # daily T-bill return series; set by build_returns (Sharpe uses EXCESS return)
 COST = 0.0010           # per unit of turnover (spread + slippage), conservative for SOXL
 FEE_L, FEE_S = 0.0095, 0.0095
 TDAYS = 252
@@ -56,6 +57,8 @@ def build_returns(df: pd.DataFrame) -> pd.DataFrame:
     out["r_bull"] = np.where(real, out["r_bull_real"], out["r_bull_syn"])
     out["r_bear"] = np.where(real, out["r_bear_real"], out["r_bear_syn"])
     out["rf"] = df["rf"]
+    global RF
+    RF = df["rf"]
     # overnight (close->open) and intraday (open->close) legs of real SOXL
     out["on_bull"] = df["soxl_o"] / df["soxl"].shift(1) - 1
     out["id_bull"] = df["soxl"] / df["soxl_o"] - 1
@@ -176,7 +179,8 @@ def stats(r: pd.Series) -> dict:
     yrs = len(r) / TDAYS
     cagr = eq.iloc[-1] ** (1 / yrs) - 1
     dd = (eq / eq.cummax() - 1).min()
-    sh = r.mean() / r.std() * np.sqrt(TDAYS) if r.std() > 0 else 0
+    ex = r - RF.reindex(r.index).fillna(0) if RF is not None else r  # cash earns rf -> Sharpe 0, not infinite
+    sh = ex.mean() / ex.std() * np.sqrt(TDAYS) if ex.std() > 1e-9 else 0.0
     return {"cagr": float(cagr), "maxdd": float(dd), "sharpe": float(sh), "calmar": float(cagr / -dd) if dd < 0 else 0.0,
             "final_x": float(eq.iloc[-1])}
 

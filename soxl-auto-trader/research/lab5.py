@@ -55,6 +55,9 @@ def main(out_dir="research_out"):
     for fam in volume.VOLUME_FAMILIES:
         sub = {k: v for k, v in v2.items() if v["fam"] == fam}
         L.append(row(f"family:{fam}", lab2.wf_meta(sub, R, yrs, "best_single")[0]))
+    for lg in (0, 1):
+        sub = {k: v for k, v in v2.items() if v["fam"] == "vol_breakout" and k.endswith(f"lag={lg}")}
+        L.append(row(f"vol_breakout lag={lg} only", lab2.wf_meta(sub, R, yrs, "best_single")[0]))
     rb, _ = lab2.wf_meta(b2, R, yrs, "topk_families", 3)
     rv, pv = lab2.wf_meta({**b2, **v2}, R, yrs, "topk_families", 3)
     L += [row("TOP-3 current library", rb), row("TOP-3 incl. volume families", rv)]
