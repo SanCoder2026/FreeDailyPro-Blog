@@ -40,6 +40,18 @@ def _provisional_market(now):
     return tournament.load_market(df)
 
 
+def _prev_close(sym: str, now) -> float | None:
+    """Yesterday's regular-session close."""
+    try:
+        import yfinance as yf
+        h = yf.Ticker(sym).history(period="7d", interval="1d", auto_adjust=False)["Close"]
+        h = h[[d.date() < now.date() for d in h.index]]
+        return float(h.iloc[-1]) if len(h) else None
+    except Exception as e:
+        print(f"[daily] prev close unavailable for {sym}: {e}")
+        return None
+
+
 def run_daily_cycle(force_phase: str | None = None) -> dict:
     cfg = load_config()
     bull, bear = cfg["symbols"]["bull"], cfg["symbols"]["bear"]
@@ -144,6 +156,17 @@ def run_daily_cycle(force_phase: str | None = None) -> dict:
         else:
             sell(-diff / prices[sym], reason)
 
+    # ---- intraday circuit breaker (checked every cycle) ----
+    cb = R_.get("circuit_breaker", {})
+    if pos and cb.get("day_drop"):
+        prev = _prev_close(pos["symbol"], now)
+        if prev and prices[pos["symbol"]] <= prev * (1 - cb["day_drop"]):
+            drop = prices[pos["symbol"]] / prev - 1
+            if sell(pos["qty"] if pos else 0, "circuit_breaker"):
+                until = str(np.busday_offset(today, int(cb.get("cooldown_days", 3)), roll="forward"))
+                st.update(breaker_until=until, overnight_part=0.0, daily_part=0.0)
+                log_learning("risk", f"CIRCUIT BREAKER: {drop:+.1%} vs yesterday's close; sold everything, "
+                             f"no re-entry until {until}", {"prev_close": prev, "price": prices.get(bull)})
     t = now.time()
     phase = force_phase
     if not phase:
@@ -155,6 +178,9 @@ def run_daily_cycle(force_phase: str | None = None) -> dict:
     if phase == "close":
         _, R, f = _provisional_market(now)
         tg = target_from(brain["chosen"], f)
+        if st.get("breaker_until") and today < st["breaker_until"]:
+            tg = dict(tg, daily=0.0, overnight=0.0)
+            print(f"[daily] circuit-breaker cooldown until {st['breaker_until']}: staying in cash")
         total = tg["daily"] + tg["overnight"]
         ctx = dict(session=sess, vol_bucket="", raw=round(total, 3), bucket="tournament")
         rebalance(total, "rebalance_close", ctx)

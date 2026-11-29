@@ -28,6 +28,9 @@ risk:
   min_trade_usd: 25
   rebalance_threshold: 0.20   # resize only if target fraction moves this much
   max_day_trades: 3           # user rule: never more than 3 day trades per rolling 5 business days
+  circuit_breaker:            # intraday disaster stop (lab8: tighter levels hurt; 20% was ~neutral = cheap insurance)
+    day_drop: 0.20            # sell everything if the held ETF trades 20% below yesterday's close
+    cooldown_days: 3          # then no re-entry for 3 trading days
 
 costs:
   slippage_bps_regular: 5
