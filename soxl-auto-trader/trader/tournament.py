@@ -50,7 +50,10 @@ def parse_key(k: str):
     cfg = {}
     for kv in rest.split(","):
         a, b = kv.split("=")
-        cfg[a] = float(b) if "." in b else int(b)
+        try:
+            cfg[a] = float(b) if "." in b else int(b)
+        except ValueError:
+            cfg[a] = b
     return fam, cfg
 
 
