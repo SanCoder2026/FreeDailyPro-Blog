@@ -39,8 +39,8 @@ def load(fetch=True, synth_path: str | None = None) -> pd.DataFrame:
                        "vix": vix["Close"], "irx": irx["Close"]}).dropna(subset=["sox"])
     df["vix"] = df["vix"].ffill()
     df["rf"] = (df["irx"].ffill().fillna(2.0) / 100 / TDAYS)
-    df = df.join(soxl[["Open", "Low", "Close"]].rename(columns={"Open": "soxl_o", "Low": "soxl_l", "Close": "soxl"}))
-    df = df.join(soxs[["Open", "Low", "Close"]].rename(columns={"Open": "soxs_o", "Low": "soxs_l", "Close": "soxs"}))
+    df = df.join(soxl[["Open", "High", "Low", "Close"]].rename(columns={"Open": "soxl_o", "High": "soxl_h", "Low": "soxl_l", "Close": "soxl"}))
+    df = df.join(soxs[["Open", "High", "Low", "Close"]].rename(columns={"Open": "soxs_o", "High": "soxs_h", "Low": "soxs_l", "Close": "soxs"}))
     return df
 
 
