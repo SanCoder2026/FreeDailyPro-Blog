@@ -143,6 +143,10 @@ with tabs[2]:
         tg = b2.get("target", {})
         st.metric("Current target", f"{tg.get('daily', 0) + tg.get('overnight', 0):+.0%} of equity",
                   f"daily {tg.get('daily', 0):+.0%} · overnight-only {tg.get('overnight', 0):+.0%} (+SOXL / −SOXS)")
+        mk = b2.get("market")
+        if mk:
+            st.caption(f"Market {mk['date']}: SOX {mk['sox']:,.0f} vs 200-day avg {mk['sma200']:,.0f} ({mk['sox_vs_sma200']:+.1%}) · "
+                       f"20d vol {mk['vol20']:.0%} (pct {mk['vol20_pct']:.0%}) · VIX {mk['vix']:.1f}")
         fam = pd.DataFrame(b2.get("families", {})).T
         if len(fam):
             st.subheader("Family champions (nightly re-scored)")

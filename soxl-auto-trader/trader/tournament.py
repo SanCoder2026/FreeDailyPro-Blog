@@ -119,6 +119,10 @@ def run_tournament(df: pd.DataFrame | None = None, force_reselect: bool = False)
     today = now_et().date()
     last_sel = brain.get("selected_on")
     reselect = force_reselect or not brain.get("chosen") or (last_sel and date.fromisoformat(last_sel).year < today.year)
+    if not brain.get("v1_retired_logged"):
+        log_learning("engine", "v1 hourly engine retired (10-year test: no edge). Entries before this line are from v1 and "
+                     "no longer affect trading. v2 = daily strategy tournament.", {})
+        brain["v1_retired_logged"] = True
     if reselect:
         old = brain.get("chosen", [])
         brain["chosen"], brain["selected_on"] = chosen_now, today.isoformat()
@@ -143,6 +147,11 @@ def run_tournament(df: pd.DataFrame | None = None, force_reselect: bool = False)
     port = pd.concat([cache[c]["ret"] for c in brain["chosen"] if c in cache], axis=1).mean(axis=1)
     brain["portfolio_stats_since_2010_IN_SAMPLE"] = lab.stats(port)
     brain["target"] = target_from(brain["chosen"], f)
+    brain["market"] = {"sox": round(float(f["c"].iloc[-1]), 2), "sma200": round(float(f["sma200"].iloc[-1]), 2),
+                       "sox_vs_sma200": round(float(f["c"].iloc[-1] / f["sma200"].iloc[-1] - 1), 4),
+                       "sma20_vs_sma200": round(float(f["sma20"].iloc[-1] / f["sma200"].iloc[-1] - 1), 4),
+                       "vol20": round(float(f["vol20"].iloc[-1]), 3), "vol20_pct": round(float(f["vol20_pct"].iloc[-1]), 3),
+                       "vix": round(float(f["vix"].iloc[-1]), 2), "date": str(f["c"].index[-1].date())}
     brain["n_configs"] = len(cache)
     brain["last_learn"] = now_et().isoformat(timespec="seconds")
     brain["data_through"] = str(R.index[-1].date())

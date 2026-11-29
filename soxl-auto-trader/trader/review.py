@@ -45,7 +45,7 @@ def summary(cfg) -> dict:
     news = pd.read_csv(STATE / "news.csv").tail(20) if (STATE / "news.csv").exists() else pd.DataFrame()
     return {
         "paper": paper_metrics(cfg),
-        "tournament": {k: b2.get(k) for k in ("chosen", "selected_on", "target", "families", "leaderboard",
+        "tournament": {k: b2.get(k) for k in ("chosen", "selected_on", "target", "market", "families", "leaderboard",
                                                 "portfolio_stats_since_2010_IN_SAMPLE")},
         "families_and_param_grids": {fm: {k: v for k, v in pr.items()} for fm, (fn, pr) in ALL_FAMILIES.items()},
         "learning_log_last_week": logs,
@@ -123,7 +123,7 @@ def run_review() -> str | None:
         return None
     from .core import BudgetExceeded, claude_call
     try:
-        text, usage = claude_call(cfg["llm"]["weekly_model"], 1800,
+        text, usage = claude_call(cfg["llm"]["weekly_model"], 3200,
                                   [{"role": "user", "content": PROMPT + json.dumps(s, separators=(",", ":"), default=str)}], purpose="weekly_review")
     except BudgetExceeded as e:
         print(f"[review] {e}")
