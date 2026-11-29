@@ -145,10 +145,12 @@ def run_learning(bars=None, seed: int | None = None) -> dict:
     # 3) full-period backtest with chosen setup, then mine losing setups
     p = brain["params"]
     raw = blend(components(f, p, news), weights)
-    full = simulate(f, p, R, Cst, weights, cfg["starting_balance"], set(), raw=raw)
-    oos = simulate(te, p, R, Cst, weights, cfg["starting_balance"], set(), raw=raw.iloc[split:])
+    # reported numbers use the same setup filter the adoption gate used; mining uses unfiltered trades
+    full = simulate(f, p, R, Cst, weights, cfg["starting_balance"], blocks, raw=raw)
+    oos = simulate(te, p, R, Cst, weights, cfg["starting_balance"], blocks, raw=raw.iloc[split:])
+    raw_oos = simulate(te, p, R, Cst, weights, cfg["starting_balance"], set(), raw=raw.iloc[split:])
     paper = pd.read_csv(STATE / "trades.csv") if (STATE / "trades.csv").exists() else pd.DataFrame()
-    pool = pd.concat([oos["trades"], paper], ignore_index=True) if len(paper) else oos["trades"]
+    pool = pd.concat([raw_oos["trades"], paper], ignore_index=True) if len(paper) else raw_oos["trades"]
     new_blocks, bucket_stats = mine_blocks(pool, L)
     if set(new_blocks) != blocks:
         log_learning("blocks", f"Setup filter updated: now avoiding {new_blocks or 'nothing'}",
