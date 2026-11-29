@@ -47,7 +47,7 @@ def wf_meta(cache, R, years, rule, k=3, train_start="2010-03-12", freq="YS"):
         def sc(key_):
             r = cache[key_]["ret"]
             s = objective(r[(r.index >= t0) & (r.index < a)])
-            nb = cache[key_]["neighbors"]
+            nb = [j for j in cache[key_]["neighbors"] if j in cache]
             if nb:
                 s = 0.5 * s + 0.5 * np.mean([objective(cache[j]["ret"][(cache[j]["ret"].index >= t0) & (cache[j]["ret"].index < a)]) for j in nb])
             return s
