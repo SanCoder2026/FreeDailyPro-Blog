@@ -254,6 +254,26 @@ def run_daily_cycle(force_phase: str | None = None) -> dict:
                 st.update(breaker_until=until, overnight_part=0.0, daily_part=0.0)
                 log_learning("risk", f"CIRCUIT BREAKER: {drop:+.1%} vs yesterday's close; sold everything, "
                              f"no re-entry until {until}", {"prev_close": prev, "price": prices.get(bull)})
+    # ---- profit ladder on SOXL (checked every cycle) ----
+    PL = R_.get("profit_ladder")
+    lad = st.setdefault("ladder", {"cap": 1.0, "done": [], "orig": 0.0, "peak": 0.0, "last_sell": None})
+    if PL and pos and pos["symbol"] == bull and lad.get("orig", 0) > 0:
+        px_ = prices[bull]
+        cost_ = pos["basis"]
+        lad["peak"] = max(lad.get("peak", 0.0), px_)
+        for i, (g, fr) in enumerate(PL["levels"]):
+            if pos and i not in lad["done"] and px_ >= cost_ * (1 + g):
+                q = min(fr * lad["orig"], pos["qty"])
+                if q > 0 and sell(q, f"ladder_+{g:.0%}"):
+                    lad["done"].append(i); lad["cap"] = max(lad["cap"] - fr, 0.0); lad["last_sell"] = today
+                    log_learning("ladder", f"Profit ladder: SOXL +{px_ / cost_ - 1:.0%} vs cost — sold {fr:.0%} of position",
+                                 {"price": px_, "cost": cost_})
+        if pos and len(lad["done"]) == len(PL["levels"]) and lad["peak"] >= cost_ * (1 + PL["remainder_floor"]):
+            trig = max(cost_ * (1 + PL["remainder_floor"]), lad["peak"] * (1 - PL["trail"]))
+            if px_ <= trig and sell(pos["qty"], "ladder_trail"):
+                lad["cap"] = 0.0; lad["last_sell"] = today
+                log_learning("ladder", f"Ladder remainder sold on pullback from peak {lad['peak']:.2f} (gain kept >= +{PL['remainder_floor']:.0%})")
+
     t = now.time()
     phase = force_phase
     if not phase:
@@ -268,9 +288,21 @@ def run_daily_cycle(force_phase: str | None = None) -> dict:
         if st.get("breaker_until") and today < st["breaker_until"]:
             tg = dict(tg, daily=0.0, overnight=0.0)
             print(f"[daily] circuit-breaker cooldown until {st['breaker_until']}: staying in cash")
-        total = tg["daily"] + tg["overnight"]
+        daily_eff = tg["daily"]
+        if PL:
+            if tg["daily"] <= 0:  # strategies exited: ladder cycle ends
+                lad.update(cap=1.0, done=[], orig=0.0, peak=0.0, last_sell=None)
+            elif lad["done"] and lad.get("last_sell") and np.busday_count(lad["last_sell"], today) >= int(PL["reentry_days"]):
+                log_learning("ladder", f"Re-entry: {PL['reentry_days']} trading days since last ladder sale and strategies still long — back to full size")
+                lad.update(cap=1.0, done=[], orig=0.0, peak=0.0, last_sell=None)
+            if lad["done"] and tg["daily"] > 0:
+                daily_eff = tg["daily"] * lad["cap"]
+        total = daily_eff + tg["overnight"]
         ctx = dict(session=sess, vol_bucket="", raw=round(total, 3), bucket="tournament")
         rebalance(total, "rebalance_close", ctx)
+        if PL and pos and pos["symbol"] == bull and total > 0:
+            lad["orig"] = max(lad.get("orig", 0.0), pos["qty"] * daily_eff / total)
+        tg = dict(tg, daily=daily_eff)
         st.update(closed_on=today, daily_part=tg["daily"], overnight_part=tg["overnight"])
         decision = dict(ts=now.isoformat(timespec="seconds"), phase="close", daily=tg["daily"], overnight=tg["overnight"],
                         total=round(total, 3), parts=str(tg["parts"]))
