@@ -35,11 +35,12 @@ def load(fetch=True, synth_path: str | None = None) -> pd.DataFrame:
         return d
     sox, vix, irx = y("^SOX"), y("^VIX"), y("^IRX")
     soxl, soxs = y("SOXL"), y("SOXS")
-    df = pd.DataFrame({"sox": sox["Close"], "sox_o": sox["Open"], "vix": vix["Close"], "irx": irx["Close"]}).dropna(subset=["sox"])
+    df = pd.DataFrame({"sox": sox["Close"], "sox_o": sox["Open"], "sox_h": sox["High"], "sox_l": sox["Low"],
+                       "vix": vix["Close"], "irx": irx["Close"]}).dropna(subset=["sox"])
     df["vix"] = df["vix"].ffill()
     df["rf"] = (df["irx"].ffill().fillna(2.0) / 100 / TDAYS)
-    df = df.join(soxl[["Open", "Close"]].rename(columns={"Open": "soxl_o", "Close": "soxl"}))
-    df = df.join(soxs[["Open", "Close"]].rename(columns={"Open": "soxs_o", "Close": "soxs"}))
+    df = df.join(soxl[["Open", "Low", "Close"]].rename(columns={"Open": "soxl_o", "Low": "soxl_l", "Close": "soxl"}))
+    df = df.join(soxs[["Open", "Low", "Close"]].rename(columns={"Open": "soxs_o", "Low": "soxs_l", "Close": "soxs"}))
     return df
 
 
