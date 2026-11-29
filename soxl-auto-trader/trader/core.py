@@ -87,3 +87,18 @@ def log_learning(kind: str, detail: str, evidence: dict | None = None) -> None:
         "ts": now_et().isoformat(timespec="seconds"),
         "type": kind, "detail": detail, "evidence": evidence or {},
     })
+
+
+def claude_call(model: str, max_tokens: int, messages: list, system: str | None = None):
+    """One Claude call, token-lean: extended thinking off where supported. Returns (text, usage)."""
+    import anthropic
+    client = anthropic.Anthropic()
+    kw = dict(model=model, max_tokens=max_tokens, messages=messages)
+    if system:
+        kw["system"] = system
+    try:
+        msg = client.messages.create(thinking={"type": "disabled"}, **kw)
+    except anthropic.BadRequestError:
+        msg = client.messages.create(**kw)
+    text = "".join(getattr(b, "text", "") for b in msg.content if getattr(b, "type", "") == "text")
+    return text, msg.usage

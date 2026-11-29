@@ -82,18 +82,15 @@ def maybe_update_news(cfg: dict, force: bool = False) -> dict | None:
         print("[news] no new headlines — no Claude call")
         return None
     fresh = fresh[: L["max_headlines"]]
-    import anthropic
-    msg = anthropic.Anthropic().messages.create(
-        model=L["daily_model"], max_tokens=250, system=SYSTEM,
-        messages=[{"role": "user", "content": f"Time {now:%Y-%m-%d %H:%M} ET. New headlines:\n" +
-                   "\n".join(f"- {t}" for t in fresh)}])
-    text = msg.content[0].text
+    from .core import claude_call
+    text, usage = claude_call(L["daily_model"], 400, [{"role": "user", "content": f"Time {now:%Y-%m-%d %H:%M} ET. New headlines:\n" +
+                              "\n".join(f"- {t}" for t in fresh)}], system=SYSTEM)
     m = re.search(r"\{.*\}", text, re.S)
     data = json.loads(m.group(0)) if m else {}
     row = {"ts": now.isoformat(timespec="seconds"), "score": float(data.get("score", 0)),
            "confidence": float(data.get("confidence", 0)), "event_risk": float(data.get("event_risk", 0)),
            "n_headlines": len(fresh), "drivers": " | ".join(data.get("drivers", []))[:300],
-           "in_tokens": msg.usage.input_tokens, "out_tokens": msg.usage.output_tokens, "model": L["daily_model"]}
+           "in_tokens": usage.input_tokens, "out_tokens": usage.output_tokens, "model": L["daily_model"]}
     p = STATE / "news.csv"
     import csv
     new = not p.exists()

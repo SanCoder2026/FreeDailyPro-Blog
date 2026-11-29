@@ -68,11 +68,9 @@ def run_review() -> str | None:
         print("[review] no ANTHROPIC_API_KEY — writing data-only weekly summary")
         (REPORTS / f"weekly_{d}.md").write_text(f"# Weekly summary {d}\n\n```json\n{json.dumps(s, indent=1, default=str)}\n```\n")
         return None
-    import anthropic
-    msg = anthropic.Anthropic().messages.create(
-        model=cfg["llm"]["weekly_model"], max_tokens=1500,
-        messages=[{"role": "user", "content": PROMPT + json.dumps(s, separators=(",", ":"), default=str)}])
-    text = msg.content[0].text
+    from .core import claude_call
+    text, usage = claude_call(cfg["llm"]["weekly_model"], 1800,
+                              [{"role": "user", "content": PROMPT + json.dumps(s, separators=(",", ":"), default=str)}])
     proposals = []
     m = re.search(r"```json\s*(\{.*?\})\s*```", text, re.S)
     if m:
@@ -84,7 +82,7 @@ def run_review() -> str | None:
     brain["proposals"] = proposals
     write_json("brain.json", brain)
     report = re.sub(r"```json.*?```", "", text, flags=re.S).strip()
-    report += f"\n\n---\n*Claude {cfg['llm']['weekly_model']} · {msg.usage.input_tokens}+{msg.usage.output_tokens} tokens · " \
+    report += f"\n\n---\n*Claude {cfg['llm']['weekly_model']} · {usage.input_tokens}+{usage.output_tokens} tokens · " \
               f"{len(proposals)} proposal(s) queued for out-of-sample testing tonight.*\n"
     (REPORTS / f"weekly_{d}.md").write_text(f"# Weekly AI review — {d}\n\n" + report)
     from .core import log_learning
