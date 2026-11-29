@@ -35,13 +35,14 @@ def run_overnight(pos, R):
     return (p * R["on_bull"].fillna(0) - p * ON_COST + (1 - p) * R["rf"]).where(R["on_bull"].notna(), np.nan)
 
 
-def wf_meta(cache, R, years, rule, k=3, train_start="2010-03-12"):
+def wf_meta(cache, R, years, rule, k=3, train_start="2010-03-12", freq="YS"):
     """Walk-forward test of a meta-rule that turns the library into one portfolio each year."""
     out, picks = [], []
     t0 = pd.Timestamp(train_start)
     fams = sorted({v["fam"] for v in cache.values()})
-    for Y in years:
-        a, b = pd.Timestamp(f"{Y}-01-01"), pd.Timestamp(f"{Y + 1}-01-01")
+    starts = pd.date_range(f"{years[0]}-01-01", f"{years[-1] + 1}-01-01", freq=freq)
+    for a, b in zip(starts[:-1], starts[1:]):
+        Y = a.date().isoformat()
 
         def sc(key_):
             r = cache[key_]["ret"]
