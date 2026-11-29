@@ -29,6 +29,23 @@ class SimBroker:
         return Fill(symbol, side, round(qty, 6), round(px, 4), self.name)
 
 
+class _NoStops:
+    """Simulator has no resting orders; the 15-minute check is the only breaker."""
+    def place_stop(self, symbol, qty, stop_price):
+        return None
+
+    def cancel(self, order_id):
+        return True
+
+    def order_status(self, order_id):
+        return None
+
+
+SimBroker.place_stop = _NoStops.place_stop
+SimBroker.cancel = _NoStops.cancel
+SimBroker.order_status = _NoStops.order_status
+
+
 class AlpacaPaperBroker:
     name = "alpaca-paper"
 
@@ -79,6 +96,51 @@ class AlpacaPaperBroker:
         if filled <= 0:
             return None
         return Fill(symbol, side, filled, float(o.filled_avg_price), self.name)
+
+
+def _alp_place_stop(self, symbol, qty, stop_price):
+    """Resting DAY stop (market) sell. Placed after the close it is queued for the next session.
+    Fractional qty is tried first; if rejected, whole shares (the 15-min check covers the remainder)."""
+    from alpaca.trading.enums import OrderSide, TimeInForce
+    from alpaca.trading.requests import StopOrderRequest
+    for q in (round(qty, 6), math.floor(qty)):
+        if q <= 0:
+            continue
+        try:
+            o = self.c.submit_order(StopOrderRequest(symbol=symbol, qty=q, side=OrderSide.SELL,
+                                                     time_in_force=TimeInForce.DAY, stop_price=round(stop_price, 2)))
+            return {"id": str(o.id), "qty": q, "stop_price": round(stop_price, 2), "symbol": symbol}
+        except Exception as e:
+            print(f"[broker] stop order qty={q} rejected: {e}")
+    return None
+
+
+def _alp_cancel(self, order_id):
+    try:
+        self.c.cancel_order_by_id(order_id)
+    except Exception as e:
+        print(f"[broker] cancel {order_id}: {e}")
+    for _ in range(10):  # wait until the shares are released
+        st = self.order_status(order_id)
+        if not st or st["status"] in ("canceled", "filled", "expired", "rejected"):
+            return st
+        time.sleep(1)
+    return self.order_status(order_id)
+
+
+def _alp_status(self, order_id):
+    try:
+        o = self.c.get_order_by_id(order_id)
+        return {"status": getattr(o.status, "value", str(o.status)).lower(), "filled_qty": float(o.filled_qty or 0),
+                "filled_avg_price": float(o.filled_avg_price) if o.filled_avg_price else None}
+    except Exception as e:
+        print(f"[broker] status {order_id}: {e}")
+        return None
+
+
+AlpacaPaperBroker.place_stop = _alp_place_stop
+AlpacaPaperBroker.cancel = _alp_cancel
+AlpacaPaperBroker.order_status = _alp_status
 
 
 def make_broker(cfg: dict):

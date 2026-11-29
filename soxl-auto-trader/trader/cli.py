@@ -15,6 +15,9 @@ def main():
         b = run_tournament(force_reselect="--reselect" in sys.argv)
         print(json.dumps({k: b[k] for k in ("chosen", "selected_on", "target", "data_through", "n_configs")}, indent=1))
         print(json.dumps(b["leaderboard"][:8], indent=1))
+    elif cmd == "protect":  # nightly: resting Alpaca stop for the next session
+        from .executor import arm_next_session
+        print(arm_next_session())
     elif cmd == "cycle-hourly":  # v1 (retired: no edge in 10-year test)
         from .engine import run_cycle
         run_cycle(force=force)

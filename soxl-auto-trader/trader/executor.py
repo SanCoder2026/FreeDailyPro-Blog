@@ -52,6 +52,39 @@ def _prev_close(sym: str, now) -> float | None:
         return None
 
 
+def arm_next_session() -> dict:
+    """Run after the close (nightly job): place a DAY stop for the next session at today's close x (1 - day_drop)."""
+    cfg = load_config()
+    st = read_json("ledger.json", None)
+    if not st or not st.get("position"):
+        print("[protect] no position — nothing to protect")
+        return {"status": "flat"}
+    cb = cfg["risk"].get("circuit_breaker", {})
+    if not cb.get("day_drop"):
+        return {"status": "disabled"}
+    broker = make_broker(cfg)
+    pos = st["position"]
+    now = now_et()
+    import yfinance as yf
+    h = yf.Ticker(pos["symbol"]).history(period="5d", interval="1d", auto_adjust=False)["Close"]
+    ref = float(h.iloc[-1])  # most recent official close
+    if st.get("stop_order"):
+        res = broker.cancel(st["stop_order"]["id"])
+        st["stop_order"] = None
+        if res and res.get("filled_qty", 0) > 0:
+            print("[protect] previous stop had filled — the next cycle reconciles; not re-arming")
+            write_json("ledger.json", st)
+            return {"status": "stop-filled"}
+    stop_price = ref * (1 - cb["day_drop"])
+    st["stop_order"] = broker.place_stop(pos["symbol"], pos["qty"], stop_price)
+    st["stop_ref_close"] = ref
+    write_json("ledger.json", st)
+    msg = (f"armed DAY stop for next session: sell {pos['symbol']} if <= {stop_price:.2f} (close {ref:.2f} -{cb['day_drop']:.0%})"
+           if st["stop_order"] else "no resting stop (simulator or rejected) — 15-minute check remains")
+    print(f"[protect] {msg}")
+    return {"status": "ok", "stop": st["stop_order"]}
+
+
 def run_daily_cycle(force_phase: str | None = None) -> dict:
     cfg = load_config()
     bull, bear = cfg["symbols"]["bull"], cfg["symbols"]["bear"]
@@ -95,11 +128,44 @@ def run_daily_cycle(force_phase: str | None = None) -> dict:
     def bought_today():
         return bool(pos) and str(pos.get("last_buy", pos["entry_time"]))[:10] == today
 
+    def book_sell(qty, price, reason, broker_name):
+        """Record a sale in the ledger (used for fills of the resting stop order)."""
+        nonlocal pos
+        st["cash"] += qty * price
+        pos["pnl"] += qty * (price - pos["basis"])
+        pos["qty"] -= qty
+        if pos["qty"] <= 1e-6:
+            _append_csv("trades.csv", dict(pos, exit_time=now.isoformat(timespec="seconds"), exit_px=price, reason=reason,
+                                           pnl_pct=pos["pnl"] / pos["cost"] if pos["cost"] else 0, broker=broker_name,
+                                           qty=pos["orig_qty"]), TRADE_COLS)
+            pos = st["position"] = None
+
+    def disarm():
+        """Cancel the resting stop so its shares are free; book it if it had already filled."""
+        so = st.get("stop_order")
+        if not so:
+            return
+        res = broker.cancel(so["id"])
+        if res and res.get("filled_qty", 0) > 0 and pos:
+            book_sell(min(res["filled_qty"], pos["qty"]), res["filled_avg_price"], "circuit_breaker_stop", broker.name)
+        st["stop_order"] = None
+
+    def arm(stop_price):
+        if pos and stop_price:
+            st["stop_order"] = broker.place_stop(pos["symbol"], pos["qty"], stop_price)
+
     def sell(qty, reason):
         nonlocal pos
+        rearm = (st.get("stop_order") or {}).get("stop_price")
+        disarm()
+        if not pos:
+            return True
+        qty = min(qty, pos["qty"])
         if bought_today():
             if dt_used() >= max_dt:
                 print(f"[daily] sell deferred: day-trade limit ({dt_used()}/{max_dt})")
+                if rearm:
+                    arm(rearm)
                 return False
         was_same_day = bought_today()
         fill = broker.order(pos["symbol"], "sell", qty, prices[pos["symbol"]], sess)
@@ -117,6 +183,8 @@ def run_daily_cycle(force_phase: str | None = None) -> dict:
                                            qty=pos["orig_qty"]), TRADE_COLS)
             print(f"[daily] CLOSED {pos['symbol']} pnl ${pos['pnl']:.2f} ({reason})")
             pos = st["position"] = None
+        if pos and rearm and reason != "circuit_breaker":
+            arm(rearm)  # keep the remaining shares protected
         return True
 
     def buy(sym, usd, ctx):
@@ -156,8 +224,27 @@ def run_daily_cycle(force_phase: str | None = None) -> dict:
         else:
             sell(-diff / prices[sym], reason)
 
-    # ---- intraday circuit breaker (checked every cycle) ----
+    # ---- did the resting Alpaca stop fire? ----
     cb = R_.get("circuit_breaker", {})
+    so = st.get("stop_order")
+    if so and pos:
+        res = broker.order_status(so["id"])
+        if res and res["status"] == "filled":
+            px_ = res["filled_avg_price"]
+            book_sell(min(res["filled_qty"], pos["qty"]), px_, "circuit_breaker_stop", broker.name)
+            st["stop_order"] = None
+            until = str(np.busday_offset(today, int(cb.get("cooldown_days", 3)), roll="forward"))
+            st.update(breaker_until=until, overnight_part=0.0, daily_part=0.0)
+            log_learning("risk", f"CIRCUIT BREAKER (Alpaca stop order) filled @ {px_:.2f}; no re-entry until {until}",
+                         {"order": so})
+            if pos:  # fractional remainder not covered by the stop
+                sell(pos["qty"], "circuit_breaker")
+        elif res and res["status"] in ("canceled", "expired", "rejected"):
+            st["stop_order"] = None
+    elif so and not pos:
+        st["stop_order"] = None
+
+    # ---- 15-minute backup check ----
     if pos and cb.get("day_drop"):
         prev = _prev_close(pos["symbol"], now)
         if prev and prices[pos["symbol"]] <= prev * (1 - cb["day_drop"]):
