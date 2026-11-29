@@ -60,6 +60,61 @@ with 0-3 partial parameter overrides inside param_space. Data:
 """
 
 
+def _proposals(text):
+    m = re.search(r"```json\s*(\{.*?\})\s*```", text, re.S)
+    try:
+        return json.loads(m.group(1)).get("proposals", [])[:3] if m else []
+    except Exception:
+        return []
+
+
+POSTMORTEM = """You do the nightly post-mortem for an automated SOXL/SOXS paper trader. Look at today's decisions and
+closed trades: which entries/exits were good or bad and why (signal components, session, volatility, news).
+Be concrete and skeptical; one day is a tiny sample. <= 200 words markdown. Then ONE ```json block:
+{"proposals": [ {param: value, ...} ]} with 0-2 partial overrides inside param_space, or [] if nothing is warranted. Data:
+"""
+
+
+def run_postmortem() -> str | None:
+    """Nightly Sonnet post-mortem — only in 'full' budget mode and only on days with activity."""
+    from .core import BudgetExceeded, claude_call, llm_budget, log_learning
+    cfg = load_config()
+    if not (cfg["llm"]["enabled"] and has_claude()) or llm_budget()["mode"] != "full":
+        print("[postmortem] skipped (no key or budget saver mode)")
+        return None
+    today = now_et().date().isoformat()
+    sig = pd.read_csv(STATE / "signals.csv") if (STATE / "signals.csv").exists() else pd.DataFrame()
+    tr = pd.read_csv(STATE / "trades.csv") if (STATE / "trades.csv").exists() else pd.DataFrame()
+    sig = sig[sig.ts.astype(str).str.startswith(today)] if len(sig) else sig
+    tr = tr[tr.exit_time.astype(str).str.startswith(today)] if len(tr) else tr
+    if not len(sig) and not len(tr):
+        print("[postmortem] no activity today — no Claude call")
+        return None
+    news = pd.read_csv(STATE / "news.csv") if (STATE / "news.csv").exists() else pd.DataFrame()
+    news = news[news.ts.astype(str).str.startswith(today)] if len(news) else news
+    data = {"date": today, "decisions": sig.tail(40).to_dict(orient="records"), "closed_trades": tr.to_dict(orient="records"),
+            "news": news[["ts", "score", "event_risk", "drivers"]].to_dict(orient="records") if len(news) else [],
+            "params": load_brain()["params"], "weights": load_brain()["weights"],
+            "param_space": {k: [min(v), max(v)] for k, v in SPACE.items()}}
+    try:
+        text, usage = claude_call(cfg["llm"]["postmortem_model"], 900,
+                                  [{"role": "user", "content": POSTMORTEM + json.dumps(data, separators=(",", ":"), default=str)}],
+                                  purpose="postmortem")
+    except BudgetExceeded as e:
+        print(f"[postmortem] {e}")
+        return None
+    props = _proposals(text)
+    brain = load_brain()
+    brain["proposals"] = (brain.get("proposals", []) + props)[-5:]
+    write_json("brain.json", brain)
+    body = re.sub(r"```json.*?```", "", text, flags=re.S).strip()
+    (REPORTS / f"postmortem_{today}.md").write_text(
+        f"# Nightly post-mortem — {today}\n\n{body}\n\n---\n*{cfg['llm']['postmortem_model']} · "
+        f"{usage.input_tokens}+{usage.output_tokens} tokens · {len(props)} proposal(s) queued for backtest tonight*\n")
+    log_learning("postmortem", f"Claude post-mortem of today's {len(tr)} trade(s); {len(props)} proposal(s) queued", {"proposals": props})
+    return body
+
+
 def run_review() -> str | None:
     cfg = load_config()
     s = summary(cfg)
@@ -68,18 +123,16 @@ def run_review() -> str | None:
         print("[review] no ANTHROPIC_API_KEY — writing data-only weekly summary")
         (REPORTS / f"weekly_{d}.md").write_text(f"# Weekly summary {d}\n\n```json\n{json.dumps(s, indent=1, default=str)}\n```\n")
         return None
-    from .core import claude_call
-    text, usage = claude_call(cfg["llm"]["weekly_model"], 1800,
-                              [{"role": "user", "content": PROMPT + json.dumps(s, separators=(",", ":"), default=str)}])
-    proposals = []
-    m = re.search(r"```json\s*(\{.*?\})\s*```", text, re.S)
-    if m:
-        try:
-            proposals = json.loads(m.group(1)).get("proposals", [])[:3]
-        except Exception:
-            pass
+    from .core import BudgetExceeded, claude_call
+    try:
+        text, usage = claude_call(cfg["llm"]["weekly_model"], 1800,
+                                  [{"role": "user", "content": PROMPT + json.dumps(s, separators=(",", ":"), default=str)}], purpose="weekly_review")
+    except BudgetExceeded as e:
+        print(f"[review] {e}")
+        return None
+    proposals = _proposals(text)
     brain = load_brain()
-    brain["proposals"] = proposals
+    brain["proposals"] = (brain.get("proposals", []) + proposals)[-5:]
     write_json("brain.json", brain)
     report = re.sub(r"```json.*?```", "", text, flags=re.S).strip()
     report += f"\n\n---\n*Claude {cfg['llm']['weekly_model']} · {usage.input_tokens}+{usage.output_tokens} tokens · " \

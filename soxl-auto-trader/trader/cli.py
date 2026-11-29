@@ -17,6 +17,12 @@ def main():
     elif cmd == "review":
         from .review import run_review
         print(run_review())
+    elif cmd == "postmortem":
+        from .review import run_postmortem
+        print(run_postmortem())
+    elif cmd == "budget":
+        from .core import llm_budget
+        print(json.dumps(llm_budget(), indent=1))
     elif cmd == "news":
         from .core import load_config
         from .news import maybe_update_news

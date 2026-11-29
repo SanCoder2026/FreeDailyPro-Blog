@@ -89,9 +89,44 @@ def log_learning(kind: str, detail: str, evidence: dict | None = None) -> None:
     })
 
 
-def claude_call(model: str, max_tokens: int, messages: list, system: str | None = None):
-    """One Claude call, token-lean: extended thinking off where supported. Returns (text, usage)."""
+class BudgetExceeded(Exception):
+    pass
+
+
+def _cycle_start(reset_day: int) -> str:
+    n = now_et()
+    y, m = n.year, n.month
+    if n.day < reset_day:
+        m -= 1
+        if m == 0:
+            y, m = y - 1, 12
+    return f"{y:04d}-{m:02d}-{reset_day:02d}"
+
+
+def llm_budget() -> dict:
+    """Spend this billing cycle and the resulting mode: full / saver / stopped."""
+    L = load_config()["llm"]
+    start = _cycle_start(L["cycle_reset_day"])
+    led = read_json("llm_spend.json", {})
+    if led.get("cycle_start") != start:
+        hist = led.get("history", [])
+        if led.get("cycle_start"):
+            hist.append({"cycle_start": led["cycle_start"], "spent": led.get("spent", 0), "calls": led.get("calls", 0)})
+        led = {"cycle_start": start, "spent": 0.0, "calls": 0, "by_model": {}, "history": hist[-12:]}
+        write_json("llm_spend.json", led)
+    frac = led["spent"] / L["monthly_budget_usd"]
+    led["mode"] = "stopped" if frac >= L["stop_at"] else ("saver" if frac >= L["saver_mode_at"] else "full")
+    led["budget"] = L["monthly_budget_usd"]
+    return led
+
+
+def claude_call(model: str, max_tokens: int, messages: list, system: str | None = None, purpose: str = ""):
+    """One Claude call through the budget governor; extended thinking off to save tokens.
+    Returns (text, usage). Raises BudgetExceeded when the cycle budget is used up."""
     import anthropic
+    led = llm_budget()
+    if led["mode"] == "stopped":
+        raise BudgetExceeded(f"Claude budget used: ${led['spent']:.2f} of ${led['budget']}")
     client = anthropic.Anthropic()
     kw = dict(model=model, max_tokens=max_tokens, messages=messages)
     if system:
@@ -101,4 +136,16 @@ def claude_call(model: str, max_tokens: int, messages: list, system: str | None 
     except anthropic.BadRequestError:
         msg = client.messages.create(**kw)
     text = "".join(getattr(b, "text", "") for b in msg.content if getattr(b, "type", "") == "text")
+    pin, pout = load_config()["llm"]["prices_per_mtok"].get(model, [5.0, 25.0])  # unknown model: assume pricey
+    cost = (msg.usage.input_tokens * pin + msg.usage.output_tokens * pout) / 1e6
+    led = read_json("llm_spend.json", led)
+    led["spent"] = round(led.get("spent", 0) + cost, 6)
+    led["calls"] = led.get("calls", 0) + 1
+    bm = led.setdefault("by_model", {}).setdefault(model, {"calls": 0, "usd": 0.0, "in": 0, "out": 0})
+    bm["calls"] += 1; bm["usd"] = round(bm["usd"] + cost, 6)
+    bm["in"] += msg.usage.input_tokens; bm["out"] += msg.usage.output_tokens
+    led.setdefault("by_purpose", {})[purpose or "other"] = round(led.get("by_purpose", {}).get(purpose or "other", 0) + cost, 6)
+    for k in ("mode", "budget"):
+        led.pop(k, None)
+    write_json("llm_spend.json", led)
     return text, msg.usage

@@ -64,9 +64,15 @@ def maybe_update_news(cfg: dict, force: bool = False) -> dict | None:
     L = cfg["llm"]
     if not (L["enabled"] and has_claude()):
         return None
+    from .core import llm_budget
+    mode = llm_budget()["mode"]
+    if mode == "stopped":
+        print("[news] Claude budget reached for this cycle — skipping")
+        return None
+    every = L["news_every_hours_full"] if mode == "full" else L["news_every_hours_saver"]
     meta = read_json("news_meta.json", {"last": None, "seen": []})
     now = now_et()
-    if meta["last"] and not force and now - datetime.fromisoformat(meta["last"]) < timedelta(hours=L["news_every_hours"]):
+    if meta["last"] and not force and now - datetime.fromisoformat(meta["last"]) < timedelta(hours=every) - timedelta(minutes=5):
         return None
     meta["last"] = now.isoformat()
     seen = set(meta["seen"])
@@ -84,7 +90,7 @@ def maybe_update_news(cfg: dict, force: bool = False) -> dict | None:
     fresh = fresh[: L["max_headlines"]]
     from .core import claude_call
     text, usage = claude_call(L["daily_model"], 400, [{"role": "user", "content": f"Time {now:%Y-%m-%d %H:%M} ET. New headlines:\n" +
-                              "\n".join(f"- {t}" for t in fresh)}], system=SYSTEM)
+                              "\n".join(f"- {t}" for t in fresh)}], system=SYSTEM, purpose="news")
     m = re.search(r"\{.*\}", text, re.S)
     data = json.loads(m.group(0)) if m else {}
     row = {"ts": now.isoformat(timespec="seconds"), "score": float(data.get("score", 0)),

@@ -160,6 +160,18 @@ with tabs[3]:
         st.info("Backtest runs nightly; first results appear after the first learning run.")
 
 with tabs[4]:
+    spend = js("llm_spend.json", {})
+    if spend:
+        budget = 100.0
+        sp = float(spend.get("spent", 0))
+        mode = "stopped" if sp >= 0.95 * budget else ("saver" if sp >= 0.8 * budget else "full")
+        b1, b2, b3 = st.columns(3)
+        b1.metric("Claude spend this cycle", f"${sp:,.2f}", f"since {spend.get('cycle_start', '?')}")
+        b2.metric("Monthly budget", f"${budget:,.0f}", f"{sp / budget:.1%} used")
+        b3.metric("Mode", mode, f"{spend.get('calls', 0)} calls")
+        st.progress(min(sp / budget, 1.0))
+        if spend.get("by_model"):
+            st.dataframe(pd.DataFrame(spend["by_model"]).T, width="stretch")
     if len(news):
         nn = news.copy()
         nn["ts"] = pd.to_datetime(nn.ts, utc=True)

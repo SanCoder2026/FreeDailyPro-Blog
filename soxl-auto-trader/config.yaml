@@ -38,10 +38,21 @@ learning:
 
 llm:
   enabled: true
-  daily_model: claude-haiku-5-5      # cheap headline scoring
-  weekly_model: claude-sonnet-5-5    # one weekly review
-  news_every_hours: 4
+  daily_model: claude-haiku-5-5       # headline scoring (cheap, frequent)
+  postmortem_model: claude-sonnet-5-5 # nightly trade post-mortem
+  weekly_model: claude-opus-5-5       # deep weekly review
   max_headlines: 40
+  # Budget governor: Max plan gives $100 API credit per billing cycle (resets ~18th)
+  monthly_budget_usd: 100
+  cycle_reset_day: 18
+  saver_mode_at: 0.80     # >80% of budget spent: news every 4h, no nightly post-mortem
+  stop_at: 0.95           # >95%: no Claude calls until the cycle resets
+  news_every_hours_full: 1
+  news_every_hours_saver: 4
+  prices_per_mtok:        # input, output (USD) — platform.claude.com/docs pricing, Nov 2026
+    claude-haiku-5-5: [0.10, 0.50]
+    claude-sonnet-5-5: [2.0, 10.0]
+    claude-opus-5-5: [4.0, 20.0]
 
 execution:
   extended_hours: true
