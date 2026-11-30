@@ -244,6 +244,17 @@ def run_daily_cycle(force_phase: str | None = None) -> dict:
     elif so and not pos:
         st["stop_order"] = None
 
+    # ---- open-gap rule (first check after 9:30) ----
+    if pos and cb.get("open_gap") and st.get("gap_checked") != today and now.time() < dtime(10, 15):
+        st["gap_checked"] = today
+        prev = _prev_close(pos["symbol"], now)
+        if prev and prices[pos["symbol"]] <= prev * (1 - cb["open_gap"]):
+            g_ = prices[pos["symbol"]] / prev - 1
+            sym_ = pos["symbol"]
+            if sell(pos["qty"], "open_gap"):
+                log_learning("risk", f"OPEN-GAP RULE: {sym_} opened {g_:+.1%} vs yesterday's close; sold at the open. "
+                             "Strategies decide again at today's close.", {"prev_close": prev})
+
     # ---- 15-minute backup check ----
     if pos and cb.get("day_drop"):
         prev = _prev_close(pos["symbol"], now)
