@@ -93,12 +93,21 @@ def maybe_update_news(cfg: dict, force: bool = False) -> dict | None:
                               "\n".join(f"- {t}" for t in fresh)}], system=SYSTEM, purpose="news")
     m = re.search(r"\{.*\}", text, re.S)
     data = json.loads(m.group(0)) if m else {}
-    row = {"ts": now.isoformat(timespec="seconds"), "score": float(data.get("score", 0)),
+    from .core import session_of
+    row = {"ts": now.isoformat(timespec="seconds"), "session": session_of(now), "score": float(data.get("score", 0)),
            "confidence": float(data.get("confidence", 0)), "event_risk": float(data.get("event_risk", 0)),
            "n_headlines": len(fresh), "drivers": " | ".join(data.get("drivers", []))[:300],
            "in_tokens": usage.input_tokens, "out_tokens": usage.output_tokens, "model": L["daily_model"]}
     p = STATE / "news.csv"
     import csv
+    if p.exists():  # migrate older files that lack newer columns
+        import pandas as pd
+        old = pd.read_csv(p)
+        if list(old.columns) != list(row):
+            for c in row:
+                if c not in old.columns:
+                    old[c] = ""
+            old[list(row)].to_csv(p, index=False)
     new = not p.exists()
     with open(p, "a", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(row))
