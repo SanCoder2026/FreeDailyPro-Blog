@@ -1,0 +1,21 @@
+Sent: 2026-12-01 15:43 ET
+
+# F6 — Cross-tool findings (reproduced / not reproduced / N/A)
+
+| Finding | This tool | Verdict |
+|---|---|---|
+| European / odd number typo in count boxes (`4.200`, `7.5`, `1e9`, `1,5`, `49,99`, `10-20`, negatives, 0, huge); #163–#169 P1 and #168 digit-strip; wrong seat / unseated / over-capacity / table totals; huge counts freezing the page | Tables and Seats are `type=number` with clamp 0–200 / 1–50. Live typing: `1,5`→15 tables, `49,99`→200 tables, `4.200`→4, `-3`/`0`→0 tables, `1e9` clamps to 200 and does **not** freeze | **Reproduced (P1)** for wrong totals and digit-strip. Freeze **not reproduced** (clamp held) |
+| Time/date misreads; bare `5:30` import (#166, #168, #172) | No time or date entry on this page | **N/A** |
+| CSV import quirks (BOM, quoting, semicolons, Nom/Nombre, table as text, formula cells, duplicates) | UTF-8 BOM rich CSV imported (7 guests). Semicolon + `Nom` rejected (missing Name). Formula name imported as a literal guest. Import merges, does not replace. Table names normalise ("3" / "table 3" → Table 3) per FAQ/code | **Reproduced** for Nom/semicolon. BOM/formula import OK |
+| Non-Latin names printed as images or dropped | CJK and Arabic are visible as images on all three official PDFs (find-your-table Other, cards page 2, seating plan). Absent from the PDF text layer. Present as text in CSV, Copy and Ctrl+P. Not dropped from the printed chart | **Reproduced** as image-only text layer (P2), **not** a dropped-guest P1 |
+| Long lists / many tables (hundreds of guests, 50+ tables) | 200 table cards render after `1e9`/`201` (no freeze). 13-guest fixture only for list length; 50+ occupied tables and hundreds of guests were not loaded | **Partial** — cap holds; large guest lists untested |
+| Word export `nodebuffer` (#158) | No Word button | **N/A** |
+| Form lost on reload / crash on odd saved data | After auto-seat, reload keeps 12 / 0 / 65 and the project bar. Saved file reopens with table assignments. No crash on the rich fixture (formula name, CJK, Arabic, declined, plus-ones) | **Not reproduced** |
+| Cap dialog sentence; trial mark; #171 pill; #172 covers page numbers; sign-in-name exemption; coverage of table names / legend / page numbers | Official PDFs carry the bottom-right "Created with FreeDailyPro.com" pill. No page numbers on these files; pill does not cover table names, last rows or card names. Cap dialog and sign-in exemption not reached | Mark **reproduced**. Page-number collision **not reproduced**. Exemption **UNVERIFIED** (R2). Cap **UNVERIFIED** (R1) |
+| Limit bypass via Ctrl+P or preview | Ctrl+P prints the form with assignments, no mark, no use spent | **Reproduced** (P2) |
+| "My event" project bar and guest-pass key warning; guests from #168 including plus-ones; write-back; Save cost / locked at 0; write buttons charged | Bar and pass-key warning present. Eligible = not declined; plus-ones are heads. Auto writes `guests[].table`. Guest List Tracker in the same tab shows the same people. Save uncharged (unlike #171/#172). Save at 0 not tested | Write-back **reproduced**. Save charge **not reproduced** here (uncharged). Locked at 0 **UNVERIFIED** (R3) |
+| Sample buttons | Try a sample uncharged; "Sample offsite" with 5 seated / 2 loose / 75 free | **Reproduced** (uncharged; sample leaves 2 unseated) |
+| Mobile overflow, /ar 404, English-only locale pages | SE 9 px overflow; /ar 404; locale H1 English | **Reproduced** |
+| Per-file / per-format / per-click charging; re-download; Copy after success; locked at 0; double count; preview charged | PDF 1, CSV 1, re-PDF 1, find 1, cards 1. Copy 1 if `known`, else 0. Save 0. No double count seen. Preview uncharged | **Reproduced** for metered downloads and re-download. Copy is **conditional**. Save **not** charged. Cap **UNVERIFIED** |
+| Header or footer collisions | Mark does not collide with table names, cards or page numbers on these files | **Not reproduced** (unlike #172 page numbers) |
+| Wrong blog/FAQ sentences (Premium vs Professional, 2 uses, Copy not metered, contents) | Official slug does not mis-tier this tool. FAQ/guide point floor-plan users at Booth Layout Planner and say all tables are the same size | Wrong Premium/2 uses/Copy line **not reproduced**. Sibling and same-size slips **reproduced** (P2) |
