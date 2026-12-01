@@ -1,0 +1,8 @@
+Sent: 2026-11-30 19:29 ET
+
+FDP-CLARIFICATION-REPLY-2026-11-30
+- 2026-11-30-1929-ET-CLARIFICATION-REPLY.md  (main reply; first line is the Sent stamp)
+- evidence/  (original test files and live outputs the engineer asked for)
+- MANIFEST.txt  (this file)
+
+No file in this package is over 20 MB. Largest items are screenshots and the official .ppt / 6-slide ZIP (all under 1 MB).
