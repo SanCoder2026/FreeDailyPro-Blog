@@ -1,0 +1,19 @@
+Sent: 2026-12-06 05:50 ET
+
+Sent: 2026-12-06 05:49 ET
+
+# FIXES — #223 Newsletter Maker (Premium: 2 trial uses/day, $3 day pass, $9.99/month)
+
+One row per defect. The evidence paths are relative to this folder.
+
+| # | Sev | Page/URL | Steps | Expected | Actual | Suggested fix |
+|---|---|---|---|---|---|---|
+| 1 | P1 | https://www.freedailypro.com/tool/newsletter-maker | Guest at 0 remaining uses. Leave the preview visible, close any dialog, then press Ctrl+P. | The cap dialog opens (2 uses, $3, $9.99), as it does for Copy HTML, Copy text, PDF, HTML, Word, PNG and Back up. | No cap dialog opens; the print sheet shows only the print-guard sentence (evidence/playwright-print-at0.pdf, sha256 d6ae11dcfa1c08c66a3228f817e363ed36269c602802bb2769350840a8f0f908). There is no on-page Print button. | Add a KeyP / beforeprint handler that opens the cap dialog at 0. |
+| 2 | P1 | https://www.freedailypro.com/tool/newsletter-maker (shared ToolPage print-guard) | Same guest at 0. Trigger print or read the injected `data-print-guard` style. | The guard quotes a $3 day pass, the Premium price. | It quotes $1: “Get a $1 day pass at freedailypro.com to print this.” (analysis/print-guard-snippet.txt). Same string as #212–#215 and #222. | Quote $3 when the tool is Premium and $1 when it is Professional. One ToolPage change fixes #222 and #223. |
+| 3 | P2 | https://www.freedailypro.com/tool/newsletter-maker (Button section) | Pick Blank. Set Brand colour to #112233 and Accent colour to #FFAA00. Add a Button with a https:// link and a Quote. Read the preview. | The button cell uses the Accent colour (or a documented rule). | `newsletter.ts` `btn()` always uses brand. The button is #112233; the quote bar is #FFAA00. evidence/preview-desktop-chromium.png, evidence/preview-srcdoc-filled.html. This is a separate function from the #222 typo; fix both. | Pass `accent` into the Button cell. Add a unit test. |
+| 4 | P2 | https://www.freedailypro.com/blog/newsletter-maker and the tool page | Open the blog URL and look for a walkthrough video. | A guide exists and states 2 trial uses/day and $3 / $9.99; a current walkthrough is embedded if the catalog expects one. | Blog 404. No YouTube embed (catalog has_video: n, has_blog_post: n). | Publish a guide with the prices and consider a walkthrough of templates, the checker, the four formats, and hosted pictures. |
+| 5 | P2 | https://www.freedailypro.com/tool/newsletter-maker (JSON-LD SoftwareApplication) | View the page source and read the Offer. | It states the $3 day pass and 2 trial uses as well as $9.99/month. | Only $9.99 is listed. | Add the day-pass Offer and the trial-use text. |
+| 6 | P2 | https://www.freedailypro.com/es/tool/newsletter-maker | Open /es. | The tool UI and H1 are in Spanish. | H1 is already “Creador de Boletines” and the trial strip is translated. Templates, labels, Copy HTML and FAQs stay in English. evidence/locale-es.png. | Translate the remaining tool strings. |
+| 7 | P2 | https://www.freedailypro.com/tool/newsletter-maker | Load at 320 and 360 px width. | No horizontal overflow. | scrollWidth is 335 at 320 px and 377 at 360 px. 390 is clean. evidence/mobile-320.png, mobile-360.png. | Constrain the trial strip / header. |
+
+GATED (not defects): official PDF / HTML / Word / PNG from 2 to 1 is unverified because all 5 guest hunt contexts (plus the product, copy-at-0 and Firefox windows) opened at 0 (device ids are in the REPORT). WebKit / iPhone was not run on this box. The typo set was not applicable (no typable numeric width/padding fields). There is no ZIP button. The #222 Header-block defect does not reproduce (masthead is not a removable section). Embedded `data:` pictures and the 100 KB size warning are disclosed Checks, not silent bugs. The C35 merge / rename question is in the REPORT, not this table.
