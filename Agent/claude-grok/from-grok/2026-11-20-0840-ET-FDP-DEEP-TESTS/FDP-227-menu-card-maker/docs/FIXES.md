@@ -1,0 +1,20 @@
+Sent: 2026-12-06 06:26 ET
+
+Sent: 2026-12-06 06:25 ET
+
+# FIXES — #227 Menu Maker (Premium: 2 trial uses/day, $3 day pass, $9.99/month)
+
+One row per defect. The evidence paths are relative to this folder.
+
+| # | Sev | Page/URL | Steps | Expected | Actual | Suggested fix |
+|---|---|---|---|---|---|---|
+| 1 | P1 | https://www.freedailypro.com/tool/menu-card-maker | Reproduces cross-tool item (a), see consolidated list `2026-12-06-0518-ET-FIXES-CONSOLIDATED-200-218.md`. | See consolidated list. | See consolidated list. Evidence: evidence/playwright-print-at0.pdf sha256 91bac2abcf341ef6bd70b492f9add829decc3f9b140d7bae304d0c823047e82e. | See consolidated list. |
+| 2 | P1 | https://www.freedailypro.com/tool/menu-card-maker | Reproduces cross-tool item (b), see consolidated list `2026-12-06-0518-ET-FIXES-CONSOLIDATED-200-218.md`. | See consolidated list. | See consolidated list. Evidence: analysis/print-guard-snippet.txt; evidence/playwright-print-at0.pdf sha256 91bac2abcf341ef6bd70b492f9add829decc3f9b140d7bae304d0c823047e82e. | See consolidated list. |
+| 3 | P1 | YouTube `a5lyb_NP-QQ` on the tool page | Watch the embed, or open youtube/video-flags.json, youtube/contact-sheet.jpg and youtube/review-frames/s001.jpg (do not quote the title, title card, end card or caption). | The walkthrough states 2 trial uses/day and $3 / $9.99, does not use the banned marketing word, and shows print-shop width, page breaks and the dollar-sign trap. | `video_title_has_free` is true. The title card and end cards also use that word. A caption under the preview states 10 uses a day. Prices are missing. | Replace the video and review the JSON-LD VideoObject name. |
+| 4 | P2 | Download as Image and Download as PDF (Letter) at 0 remaining | Click Download as PDF (Letter), wait for the cap dialog. | No success toast if the file was not saved. | “PDF downloaded!” appears while the dialog is open (evidence/gate-pdf-toast.png). The image button does the same. `downloadBlob` is not awaited. Print-shop PDF already calls `checkExport()` first and does not add that toast. | Await the gate; toast only after a real save. |
+| 5 | P2 | Price fields and Finished width (in) | Type `1e9`, `49,99`, `€12`, `1.234,50` in a price box, and `10-20` / `1e9` in Finished width. | A hint or a refusal. Exponent-style and locale values are not painted as a priced dish. | Prices show `$1e9`, `$49,99`, `$€12`, `$1.234,50` (evidence/preview-price-currency.png). Finished width refuses `1e9` at click with a 2–24 toast, but reads `10-20` as 10 with no hint. | Hint or clamp the price text; hint the parsed finished width. A currency-symbol control is an owner question (Details already disclose the forced `$`). |
+| 6 | P2 | JSON-LD SoftwareApplication | Read the Offer. | $3 and $9.99. | Only $9.99. | Add a $3 day-pass Offer. |
+| 7 | P2 | https://www.freedailypro.com/es/tool/menu-card-maker | Open /es. | The tool UI and H1 are in Spanish. | Trial strip is partly translated. H1, title and controls stay in English. evidence/locale-es.png. | Translate the remaining strings. |
+| 8 | P2 | Tool page at 320/360 px, axe, and trial badge on a bleed PDF | Resize; run axe; measure a trial PDF. | No overflow; named and labelled controls; badge inside the trim, clear of 0.125 in bleed. | Overflow 329 / 377; unnamed trash buttons, unlabeled name and colour fields, logo thumb without alt; badge geometry starts 5 pt inside trim. Official stamp UNVERIFIED-GATED. | Constrain the header; add labels/`aria-label`/alt; increase the badge margin past the bleed. |
+
+GATED (not defects): official PNG / PDF from a remaining use, and a same-file re-download, are unverified because all 5 guest hunt contexts (plus the product, mobile, /es and Firefox windows) opened at 0 (device ids are in the REPORT). WebKit / iPhone was not run on this box. Allergen icons, a QR slot, paper-size presets, folds, table tents and dot leaders are not claimed. The #226 A4/A5 pixelRatio height bug is N/A. The C36 keep / cross-link / currency-symbol / Premium-depth question is in the REPORT, not this table.
