@@ -1,0 +1,21 @@
+Sent: 2026-12-06 06:36 ET
+
+Sent: 2026-12-06 06:35 ET
+
+# FIXES — #228 Brand Kit Maker (live tier: Premium, 2 trial uses/day, $3 day pass, $9.99/month)
+
+One row per defect. The evidence paths are relative to this folder. Live usage.check returns tier `premium`, limit 2; the cap dialog quotes $3 / $9.99. An earlier owner note that this page is a Workflow Product is in the REPORT, not this table.
+
+| # | Sev | Page/URL | Steps | Expected | Actual | Suggested fix |
+|---|---|---|---|---|---|---|
+| 1 | P1 | https://www.freedailypro.com/tool/brand-kit | Reproduces cross-tool item (a), see consolidated list `2026-12-06-0518-ET-FIXES-CONSOLIDATED-200-218.md`. | See consolidated list. On this live Premium page, Ctrl+P at 0 should open the cap dialog. | See consolidated list. Evidence: evidence/playwright-print-at0.pdf sha256 20d20e0e4cb63b14d9e26acebc19843acdbb647688ce75d4a65adf517eba36bc. | See consolidated list. |
+| 2 | P1 | https://www.freedailypro.com/tool/brand-kit | Reproduces cross-tool item (b), see consolidated list `2026-12-06-0518-ET-FIXES-CONSOLIDATED-200-218.md`. Live tier is Premium, so the guard should quote $3 (not $1, and not a Workflow $29.99 / $49.99). | See consolidated list. | See consolidated list. Evidence: analysis/print-guard-snippet.txt; evidence/playwright-print-at0.pdf sha256 20d20e0e4cb63b14d9e26acebc19843acdbb647688ce75d4a65adf517eba36bc. | See consolidated list. Quote $3 on this page. |
+| 3 | P1 | Tool page Details → Limitations, and brand-sheet PDF fonts line | Open Details, or build the brand-sheet PDF (src/brandKit.ts:105). Do not quote the sentences. | No banned marketing word in Details or in the PDF. | `details_limitations_has_free` and `pdf_fonts_line_has_free` (cites/details-flags.json). | Rewrite both lines to “open-licence Google Fonts”, matching the FAQ. |
+| 4 | P1 | YouTube `iOTJYv1ZEY8` on the tool page | Open the description (youtube/video-flags.json). File download was 403; no packed frames. | 2 trial uses/day and $3 / $9.99. The title is already clean (`video_title_has_free` is false). | Description states 10 trial usages every day and omits $3 / $9.99. | Recut the description (and any artwork if a later frame-review finds a mismatch). |
+| 5 | P2 | Main colour text box | Type `1e9`. | Hint or refusal; not a new colour. | Primary becomes `#11EE99` (3-digit hex expand). evidence in now/px228-results.json typoLive; analysis/engine-kit.json. | Do not accept exponent-style strings as short hex. |
+| 6 | P2 | Save profile at 0 remaining | Fill a name, Save to my business profile, then Save profile. | No success toast if the file was not saved. | “Profile saved to a file…” appears while the cap dialog is open (evidence/gate-save-profile.png). `downloadBlob` is not awaited. ZIP already stops in `logUsageNow()`. | Await the gate; toast only after a real save. |
+| 7 | P2 | JSON-LD SoftwareApplication | Read the Offer. | $3 and $9.99. | Only $9.99. | Add a $3 day-pass Offer. |
+| 8 | P2 | https://www.freedailypro.com/es/tool/brand-kit | Open /es. | The tool UI and H1 are in Spanish. | Trial strip is partly translated. H1, title and buttons stay in English. evidence/locale-es.png. | Translate the remaining strings. |
+| 9 | P2 | Tool page at 320/360 px, axe, FAQ Q3, brand-sheet trial mark | Resize; run axe; read FAQ “What is in the ZIP?”; read `buildBrandPdf`. | No overflow; labelled colour box; FAQ matches the ZIP; trial mark inside the trim if the PDF is stamped. | Overflow 340 / 377; unlabeled `input[data-testid="bk-color"]`; Q3 omits Office / Canva / GIMP / brand file (Q8 is complete); no trial-mark call. Official stamp UNVERIFIED-GATED. | Constrain the header; associate the Main colour label; align Q3 with Q8; add the shared badge inside the trim, or document an unstamped ZIP. |
+
+GATED (not defects): official ZIP from a remaining use, and a same-file re-download, are unverified because all 5 guest hunt contexts (plus the product, mobile, /es and Firefox windows) opened at 0 (device ids are in the REPORT). WebKit / iPhone was not run on this box. YouTube file download and frame-review were blocked (HTTP 403). CMYK, favicon packs, social sizes, logo generation and font-file embedding are not claimed. The C37 keep / ladder / live-Premium-vs-earlier-Workflow-note question is in the REPORT, not this table.
