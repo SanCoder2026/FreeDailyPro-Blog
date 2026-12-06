@@ -1,0 +1,49 @@
+Sent: 2026-12-06 10:15 ET
+
+# JS hashes — #245 video-studio
+
+- `AudioPanel-D6upV4s_.js` 4636 B sha256 `8d80ca9cc9c2746bc1ae5d5c5b7cadc409662335196b4320ae024ef846fc8347` unique or other
+- `CollapsibleText-DG5qP5Ww.js` 1021 B sha256 `df5f918599c23824c3bfa4594f2c6a45f06edf2595dd75a646b2c91313bdbc62` unique or other
+- `CropBox-DOn5H6iy.js` 1623 B sha256 `da5c4344c7dd784fee64d6f5b066c0aa5354a8e5a6ea859edd86d98028b980d8` unique or other
+- `FaqSection-DPHHHBIE.js` 1866 B sha256 `cb8a679cbbd1eaee9613e8831c3cebd2e9f7748e5482657a6fa26ccc62889c50` unique or other
+- `GuideLinks-BwvTAlr2.js` 979 B sha256 `6001b8e53925ccd7828052ab5dab73e397bd06a31f7e2357883deae18ce3805e` unique or other
+- `InstallToolButton-Jy9BjYUa.js` 971 B sha256 `c6a784eb1c8a4e0b22ac04108d66ce2cceaabf51bc7a38168f885e527c58fdd6` unique or other
+- `ReframePanel-sbxf_dky.js` 6039 B sha256 `91c02b8a829f973ad4d1615c620d49379da574773c59f8eff223622bf32f2ac7` unique or other
+- `ToolInfoSection-rkHkIobg.js` 1235 B sha256 `9756bd3bab20887e0e6044d61e824abe1afefe8b261b0ddc02a54b8b7ecec128` unique or other
+- `ToolPage-ByJS9sYt.js` 1833594 B sha256 `1f75e03060139395141377b7bd4f5148f521e2240e6e07b310f49a22dfe498ea` IDENTICAL to C14/C15
+- `ToolVideoEmbed-BSyCU1If.js` 35108 B sha256 `0f41efb379266f5f8a44347fa2d4b548aec85d0f660d248b5ddff568bcf1d962` unique or other
+- `UsageAndUpgradeStrip-BOaWicLM.js` 7295 B sha256 `3845bf15a29d5e7f91a3adcc16e8af7fdd16f9bac5f8130a290f2993f20e6d5a` unique or other
+- `VideoStudio-Zc5g9pcJ.js` 10057 B sha256 `5ece505da66d759410d5e2942f28b61a0811003cca4bf255e3c249a1611fdbe6` unique or other
+- `access-Ca1ACsWL.js` 274 B sha256 `dc26f1d3893f5a46ced1b21346844e255473b42d2e77076a30bb45456ccdaf91` unique or other
+- `audioMix-v5C6Ltkl.js` 2755 B sha256 `1891e535932f7d0359a5ac5086af4a222a8b7010fe2a237ee1e181e94d1ea2f6` unique or other
+- `blog-BJ6EwJNj.js` 128716 B sha256 `0d8b8b131d1c53ae18569d3131c8441b8f7f951213fe1f225638d70c91a3014f` unique or other
+- `camera-92EXpN1D.js` 289 B sha256 `46e61375805f28ca81ef74071fa738cb6f3e04990d45db60746044d927213b00` unique or other
+- `chevron-up-CidHprLO.js` 172 B sha256 `76cd014d492593b8e7dd0a69b6e52eaafb3d0e071e300600fdf97fefa488407d` unique or other
+- `cloudStorage-BzUdFuQl.js` 1012 B sha256 `1f4d815fdc7afc6c328324d82bc4664862b3d1a2dfcaf7cb70de572fe8f6092a` unique or other
+- `copy-Bg4BBhxi.js` 275 B sha256 `014a7eaf649a4d9ddb07867d3275efaab34c800a60344b51a266519e6a71b491` unique or other
+- `cropMath-BmlooQIa.js` 704 B sha256 `37cc41617839c1e79a692e40e0a50d5cce7888c87bcbe6843b55f8256156bbf5` unique or other
+- `ffmpegEngine-DH91Xnxx.js` 9738 B sha256 `cb51f891863a3f2930b44f46e8dba20b9959faa313358df9cb7dbde243e89ae8` IDENTICAL to C14/C15 (or #244)
+- `index-CgS1GYel.js` 906977 B sha256 `2ae2a4cbeb2b0001c3019d6d7a1c99a9c8751cd0b229b3827f66222156c1bd66` large
+- `info-BPnX8wc5.js` 243 B sha256 `e448c1d32f19d15deedd566e3ed59f453a0579e02a0ed7390f0ebd6edb4bcb91` unique or other
+- `knowledgeBaseSearch-DrDMDrLa.js` 457973 B sha256 `f382b5d6bb0ce315f73430ea1aa26fbe434f2948134dceb17c8494f0d31acb94` unique or other
+- `layers-DBF-WGAh.js` 405 B sha256 `f53e1208b37ed7a9c5d33c1ea258e3d9f20eac3ca66bcf9eb234bdced7cc1889` unique or other
+- `map-pin-D9_PtyJD.js` 300 B sha256 `bfe4e06e08d5ea1ffa965fe957e8853954599263c4c28ff62db5763be49be057` unique or other
+- `media-74oVfq-v.js` 1878 B sha256 `1be279e97a7d1e2535f7f5a603bd64a4538881aecd17c8d2a767e0f8db3f4fdd` IDENTICAL to C14/C15 (or #244)
+- `productCards-BVONdUS9.js` 1854 B sha256 `f3636447f1eda194ec077c42e0832a3da5e83711736aaaec773f4a8d2cc14f44` unique or other
+- `progress-CiG4vqVN.js` 2002 B sha256 `b3889832e199dd1d58cd17bb9755323ca73f271099a4ede47908a57698058d16` unique or other
+- `reframe-7qvxdBee.js` 2676 B sha256 `d618c20ce405ca8bb237981b3598e732627f7971beccd7c970e6a2562b0d3dfe` unique or other
+- `scriptFonts-B9baRZsf.js` 1896 B sha256 `46221179572f9c0a711ac145ced3b083feaf1b42b3835745fb12bf86f422ad05` IDENTICAL to C14/C15 (or #244)
+- `share-2-mTfzEOaO.js` 665 B sha256 `3a035695f847c532f00d1a201f42effd8079811ae96a159f5258ed8ae06237c8` unique or other
+- `square-CIGKHz_c.js` 188 B sha256 `ebcb727d0967546e27212727ce5fd326d08e40a0b1fccd1ff2f73c93d1ad38a0` unique or other
+- `studioPlan-DX_fq39z.js` 15192 B sha256 `164de418e54accf193b4f0ee21a873728a70dc2eac7810a772cc97f7773f0471` IDENTICAL to C14/C15 (or #244)
+- `tool-name-translations-d1j9ms8v.js` 28497 B sha256 `e1024c72cfacb8cc2393f5ea13c8f6c15d383c2e4603f00f7da0d06bbff9aa97` unique or other
+- `trash-2-DiTEMrMi.js` 399 B sha256 `17560ecb86e5fceb709e5f14d6a41aedfd232118ce0b4ac382f0ceb7ddd9629f` unique or other
+- `trpcVanilla-DO4cxUz-.js` 295 B sha256 `8565d6b9dfd379c6449e8a5d0d084ae1bb72a650a52316da4abe5a6c094a37af` unique or other
+- `uiHelpers-CIEG8x9k.js` 3121 B sha256 `835419d73c6a3b25c9f7226650dae6d30e92ce80d6ed70ca18df19e63dcda1ab` IDENTICAL to C14/C15 (or #244)
+- `useAdminAccess-L1jOlpzY.js` 234 B sha256 `4da5ead7a9891a6519f18538c1bdb2dd9fa4178483480d953e8e5c775c1d05ff` unique or other
+- `usePwaManifest-D8HDEEPW.js` 528 B sha256 `c11bbc5b885404e331420d9f3305b952eef3f6a93de41a799a981b0dccd0de69` unique or other
+- `useUploadApi-BQ7Z2h-Q.js` 3654 B sha256 `0b9da4c79a7042f2ec7a1b0b447c59bbb4da929ba85c6882c71c666a72a9546b` unique or other
+- `utils-BLbUCY4d.js` 1699 B sha256 `963a8900ac293c2c88f24579f5810c057d7ed8fcc294129f27950290af39ae75` IDENTICAL to C14/C15 (or #244)
+- `vendor-react-D01g8YgM.js` 528513 B sha256 `e979e373fded37a21c10d5816d042acff7bd9b8e662996b2a0bc2dac10a77b87` large
+- `videoEdits-CWDYt8il.js` 4218 B sha256 `3a460f68f9e15cfa59df91b0787b4837c06d4f815316fd783da68868075f3b66` IDENTICAL to C14/C15 (or #244)
+- `workflowCta-BydZhqRV.js` 430 B sha256 `3fb03ddf75a4e66c567959955e6525556e3ac1a3e3cdb41c02e83559e6f919b5` unique or other
