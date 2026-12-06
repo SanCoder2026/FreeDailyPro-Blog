@@ -1,0 +1,32 @@
+{
+  "started": "2026-12-06 02:15:57 EST",
+  "sign": {
+    "dialog": {
+      "text": "WE VALUE YOUR USAGE\nToday's trial uses are done\n\nYour input stays where it is, but downloading needs a pass. You've used today's 2 Premium trial uses (shared by all Premium Applications). To keep going, activate a plan: Monthly for $9.99, or a Day Pass for $3. Either pass also unlocks every Professional Tool and removes the \u201cCreated with FreeDailyPro.com\u201d mark from your PDFs and images.\n\nMonthly pass \u2014 $9.99/month\n\nUsing it more than 3 days a month? Monthly costs less.\n\nBuy Day Pass \u2014 $3\nHave an access code?\n\nWorkflow Products (Book Writing Toolbox, Event Suite, Seller Studio, Legal Production Desk, File Conversion Studio, Brand Studio, Landlord Desk, Document Operations Desk, Print & Publication Studio, Freelancer Desk and HR Desk) have their own pricing and are not included in the Day Pass or the monthly plan.\n\nNot today? Tell us why (optional, anonymous)\nNot now\nClose",
+      "buttons": [
+        "Monthly pass \u2014 $9.99/month",
+        "Buy Day Pass \u2014 $3",
+        "Have an access code?",
+        "Not today? Tell us why (optional, anonymous)",
+        "Not now",
+        "Close"
+      ]
+    },
+    "overlaps": []
+  },
+  "mobile": {
+    "dialog": {
+      "text": "WE VALUE YOUR USAGE\nToday's trial uses are done\n\nYour input stays where it is, but downloading needs a pass. You've used today's 2 Premium trial uses (shared by all Premium Applications). To keep going, activate a plan: Monthly for $9.99, or a Day Pass for $3. Either pass also unlocks every Professional Tool and removes the \u201cCreated with FreeDailyPro.com\u201d mark from your PDFs and images.\n\nMonthly pass \u2014 $9.99/month\n\nUsing it more than 3 days a month? Monthly costs less.\n\nBuy Day Pass \u2014 $3\nHave an access code?\n\nWorkflow Products (Book Writing Toolbox, Event Suite, Seller Studio, Legal Production Desk, File Conversion Studio, Brand Studio, Landlord Desk, Document Operations Desk, Print & Publication Studio, Freelancer Desk and HR Desk) have their own pricing and are not included in the Day Pass or the monthly plan.\n\nNot today? Tell us why (optional, anonymous)\nNot now\nClose",
+      "buttons": [
+        "Monthly pass \u2014 $9.99/month",
+        "Buy Day Pass \u2014 $3",
+        "Have an access code?",
+        "Not today? Tell us why (optional, anonymous)",
+        "Not now",
+        "Close"
+      ]
+    },
+    "overlaps": []
+  },
+  "finished": "2026-12-06 02:16:54 EST"
+}

@@ -1,0 +1,27 @@
+{
+  "remaining_strip": 2,
+  "usageToday": 8,
+  "fdp-usage-v1": {
+    "allowed": true,
+    "usageToday": 8,
+    "limit": 10,
+    "isPro": false,
+    "isAdmin": false,
+    "tier": "professional",
+    "day": "2026-12-6",
+    "scope": "dev:9f50d212-2edd-48d2-8ff5-e433b46a85af"
+  },
+  "storage_keys": [
+    "fdp-days-v1",
+    "fdp-usage-v1",
+    "fdp-device-id"
+  ],
+  "strips": [
+    "Trial: 10 uses/day \u00b7 2 remaining today"
+  ],
+  "storage": {
+    "fdp-days-v1": "{\"n\":1,\"last\":\"2026-12-06\"}",
+    "fdp-usage-v1": "{\"allowed\":true,\"usageToday\":8,\"limit\":10,\"isPro\":false,\"isAdmin\":false,\"tier\":\"professional\",\"day\":\"2026-12-6\",\"scope\":\"dev:9f50d212-2edd-48d2-8ff5-e433b46a85af\"}",
+    "fdp-device-id": "9f50d212-2edd-48d2-8ff5-e433b46a85af"
+  }
+}

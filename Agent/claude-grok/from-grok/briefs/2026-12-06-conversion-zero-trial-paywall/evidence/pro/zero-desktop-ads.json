@@ -1,0 +1,275 @@
+{
+  "dialog": {
+    "x": 459,
+    "y": 158,
+    "w": 448,
+    "h": 584,
+    "text": "WE VALUE YOUR USAGE\nToday's trial uses are done\n\nYour input stays where it is, but downloading needs a pass. You've used today's 10 trial uses (shared by all Professional Tools). Activate a plan to continue: Monthly for $4.99 gives unlimited use, or a Day Pass for $1 covers 24 hours. Either pass removes the \u201cCreated with FreeDailyPro.com\u201d mark from your PDFs and images.\n\nMonthly pass \u2014 $4.99/month\n\nUsing it more than 4 days a month? Monthly costs less.\n\nBuy Day Pass \u2014 $1\nHave an access code?\n\nWorkflow Products (Book Writing Toolbox, Event Suite, Seller Studio, Legal Production Desk, File Conversion Studio, Brand Studio, Landlord Desk, Document Operations Desk, Print & Publication Studio, Freelancer Desk and HR Desk) have their own pricing and are not included in the Day Pass or the monthly plan.\n\nCompare plans\nNot today? Tell us why (optional, anonymous)\nNot now\nClose"
+  },
+  "buttons": [
+    {
+      "text": "Monthly pass \u2014 $4.99/month",
+      "x": 484,
+      "y": 377,
+      "w": 398,
+      "h": 36
+    },
+    {
+      "text": "Buy Day Pass \u2014 $1",
+      "x": 484,
+      "y": 453,
+      "w": 398,
+      "h": 36
+    },
+    {
+      "text": "Have an access code?",
+      "x": 484,
+      "y": 497,
+      "w": 398,
+      "h": 36
+    },
+    {
+      "text": "Compare plans",
+      "x": 484,
+      "y": 629,
+      "w": 398,
+      "h": 20
+    },
+    {
+      "text": "Not today? Tell us why (optional, anonymous)",
+      "x": 484,
+      "y": 657,
+      "w": 398,
+      "h": 16
+    },
+    {
+      "text": "Not now",
+      "x": 484,
+      "y": 681,
+      "w": 398,
+      "h": 36
+    },
+    {
+      "text": "Close",
+      "x": 874,
+      "y": 175,
+      "w": 16,
+      "h": 16
+    }
+  ],
+  "ads": [
+    {
+      "tag": "INS",
+      "id": "",
+      "className": "adsbygoogle",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "visible": false
+    },
+    {
+      "tag": "IFRAME",
+      "id": "aswift_1",
+      "className": "",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "visible": false
+    },
+    {
+      "tag": "INS",
+      "id": "",
+      "className": "adsbygoogle",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "visible": false
+    },
+    {
+      "tag": "IFRAME",
+      "id": "aswift_2",
+      "className": "",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "visible": false
+    },
+    {
+      "tag": "INS",
+      "id": "",
+      "className": "adsbygoogle",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "visible": false
+    },
+    {
+      "tag": "IFRAME",
+      "id": "aswift_3",
+      "className": "",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "visible": false
+    },
+    {
+      "tag": "INS",
+      "id": "",
+      "className": "adsbygoogle adsbygoogle-noablate",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "visible": false
+    },
+    {
+      "tag": "IFRAME",
+      "id": "aswift_0",
+      "className": "",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "visible": false
+    },
+    {
+      "tag": "IFRAME",
+      "id": "google_esf",
+      "className": "",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "visible": false
+    }
+  ],
+  "overlaps": [],
+  "reserved": [
+    {
+      "className": "w-10 h-10 rounded-full bg-card border border-border shadow-md flex items-center justify-center hover:border-primary/40 hover:text-primary transition-colors",
+      "minH": "0px",
+      "h": 40,
+      "w": 40
+    },
+    {
+      "className": "w-10 h-10 rounded-full bg-primary text-primary-foreground shadow-md flex items-center justify-center hover:opacity-90 transition-opacity",
+      "minH": "0px",
+      "h": 40,
+      "w": 40
+    },
+    {
+      "className": "file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 min-w-0 rounded-md border px-3 py",
+      "minH": "0px",
+      "h": 36,
+      "w": 320
+    },
+    {
+      "className": "items-center justify-center whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&",
+      "minH": "0px",
+      "h": 32,
+      "w": 134.671875
+    },
+    {
+      "className": "text-muted-foreground mt-1 google-auto-ads-ignore google-anno-skip",
+      "minH": "0px",
+      "h": 25.59375,
+      "w": 982
+    },
+    {
+      "className": "inline-flex items-center justify-center whitespace-nowrap font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-non",
+      "minH": "auto",
+      "h": 28,
+      "w": 84.3125
+    },
+    {
+      "className": "inline-flex items-center justify-center whitespace-nowrap font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-non",
+      "minH": "auto",
+      "h": 28,
+      "w": 84.3125
+    },
+    {
+      "className": "sticky top-24 pointer-events-auto google-auto-ads-ignore",
+      "minH": "0px",
+      "h": 0,
+      "w": 160
+    },
+    {
+      "className": "ad-container ",
+      "minH": "0px",
+      "h": 0,
+      "w": 0
+    },
+    {
+      "className": "adsbygoogle",
+      "minH": "0px",
+      "h": 0,
+      "w": 0
+    },
+    {
+      "className": "tool-area google-auto-ads-ignore google-anno-skip",
+      "minH": "0px",
+      "h": 1135.65625,
+      "w": 982
+    },
+    {
+      "className": "text-sm font-semibold leading-snug text-foreground",
+      "minH": "0px",
+      "h": 19.25,
+      "w": 178.390625
+    },
+    {
+      "className": "mt-0.5 text-xs leading-snug text-muted-foreground",
+      "minH": "0px",
+      "h": 33,
+      "w": 178.390625
+    },
+    {
+      "className": "text-sm font-semibold leading-snug text-foreground",
+      "minH": "0px",
+      "h": 19.25,
+      "w": 178.40625
+    },
+    {
+      "className": "mt-0.5 text-xs leading-snug text-muted-foreground",
+      "minH": "0px",
+      "h": 16.5,
+      "w": 178.40625
+    },
+    {
+      "className": "text-sm font-semibold leading-snug text-foreground/80",
+      "minH": "0px",
+      "h": 19.25,
+      "w": 178.390625
+    },
+    {
+      "className": "mt-0.5 text-xs leading-snug text-muted-foreground",
+      "minH": "0px",
+      "h": 16.5,
+      "w": 178.390625
+    },
+    {
+      "className": "text-sm font-semibold leading-snug text-foreground",
+      "minH": "0px",
+      "h": 19.25,
+      "w": 178.40625
+    },
+    {
+      "className": "mt-0.5 text-xs leading-snug text-muted-foreground",
+      "minH": "0px",
+      "h": 16.5,
+      "w": 178.40625
+    },
+    {
+      "className": "text-sm font-semibold leading-snug text-foreground",
+      "minH": "0px",
+      "h": 19.25,
+      "w": 178.390625
+    }
+  ]
+}

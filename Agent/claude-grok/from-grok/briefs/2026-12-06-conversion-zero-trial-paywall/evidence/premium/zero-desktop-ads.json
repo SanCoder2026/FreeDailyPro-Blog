@@ -1,0 +1,126 @@
+{
+  "dialog": null,
+  "ads": [
+    {
+      "tag": "INS",
+      "id": "",
+      "className": "adsbygoogle",
+      "x": 1206,
+      "y": -1790.234375,
+      "w": 160,
+      "h": 600,
+      "visible": true
+    },
+    {
+      "tag": "IFRAME",
+      "id": "aswift_2",
+      "className": "",
+      "x": 1206,
+      "y": -1790.234375,
+      "w": 160,
+      "h": 600,
+      "visible": true
+    },
+    {
+      "tag": "INS",
+      "id": "",
+      "className": "adsbygoogle",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "visible": false
+    },
+    {
+      "tag": "IFRAME",
+      "id": "aswift_3",
+      "className": "",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "visible": false
+    },
+    {
+      "tag": "INS",
+      "id": "",
+      "className": "adsbygoogle",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "visible": false
+    },
+    {
+      "tag": "IFRAME",
+      "id": "aswift_4",
+      "className": "",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "visible": false
+    },
+    {
+      "tag": "DIV",
+      "id": "",
+      "className": "google-auto-placed",
+      "x": 0,
+      "y": 1758.265625,
+      "w": 1366,
+      "h": 20,
+      "visible": true
+    },
+    {
+      "tag": "INS",
+      "id": "",
+      "className": "adsbygoogle adsbygoogle-noablate",
+      "x": 0,
+      "y": 1768.265625,
+      "w": 1366,
+      "h": 0,
+      "visible": false
+    },
+    {
+      "tag": "IFRAME",
+      "id": "aswift_1",
+      "className": "",
+      "x": 83,
+      "y": 1786.265625,
+      "w": 1200,
+      "h": 0,
+      "visible": false
+    },
+    {
+      "tag": "INS",
+      "id": "",
+      "className": "adsbygoogle adsbygoogle-noablate",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "visible": false
+    },
+    {
+      "tag": "IFRAME",
+      "id": "aswift_0",
+      "className": "",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "visible": false
+    },
+    {
+      "tag": "IFRAME",
+      "id": "google_esf",
+      "className": "",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "visible": false
+    }
+  ],
+  "overlaps": []
+}

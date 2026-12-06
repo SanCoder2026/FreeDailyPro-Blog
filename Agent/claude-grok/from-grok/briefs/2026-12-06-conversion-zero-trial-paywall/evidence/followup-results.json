@@ -1,0 +1,149 @@
+{
+  "started": "2026-12-06 02:13:26 EST",
+  "pro_banner": "ok",
+  "premium": {
+    "desktop": {
+      "got": "NO DOWNLOAD",
+      "dialog_buttons": null,
+      "dialog_text": null,
+      "overlaps": []
+    }
+  },
+  "finished": "2026-12-06 02:14:59 EST",
+  "log": [
+    {
+      "ts": "2026-12-06 02:13:26 EST",
+      "event": "followup-start"
+    },
+    {
+      "ts": "2026-12-06 02:13:32 EST",
+      "event": "pro-reopen-loaded",
+      "strips": [
+        "Trial: 10 uses/day \u00b7 0 remaining today"
+      ],
+      "midnight": false
+    },
+    {
+      "ts": "2026-12-06 02:13:32 EST",
+      "event": "pro-banner-phrases",
+      "phrases": [
+        "0 remaining today"
+      ]
+    },
+    {
+      "ts": "2026-12-06 02:13:34 EST",
+      "event": "clicked",
+      "purpose": "merge-at-zero",
+      "text": "Merge 2 PDFs"
+    },
+    {
+      "ts": "2026-12-06 02:13:36 EST",
+      "event": "clicked",
+      "purpose": "download-at-zero",
+      "text": "Download Merged PDF"
+    },
+    {
+      "ts": "2026-12-06 02:13:45 EST",
+      "event": "captured",
+      "label": "zero-banner-pass",
+      "has_dialog": true,
+      "buttons": [
+        "Monthly pass \u2014 $4.99/month",
+        "Buy Day Pass \u2014 $1",
+        "Have an access code?",
+        "Compare plans",
+        "Not today? Tell us why (optional, anonymous)",
+        "Not now",
+        "Close"
+      ],
+      "overlaps": [],
+      "midnight": true,
+      "used_up": true
+    },
+    {
+      "ts": "2026-12-06 02:13:47 EST",
+      "event": "found-inline-cap",
+      "text": "Today's trial uses are used up, so downloading was not done. Your input is still here and nothing was lost. Trial uses start again at midnight UTC, or see the pass options."
+    },
+    {
+      "ts": "2026-12-06 02:13:54 EST",
+      "event": "prem-open",
+      "strips": [
+        "Trial: 2 uses/day \u00b7 0 remaining today"
+      ],
+      "remaining": [
+        "0 remaining today"
+      ]
+    },
+    {
+      "ts": "2026-12-06 02:13:57 EST",
+      "event": "signature-buttons",
+      "count": 1
+    },
+    {
+      "ts": "2026-12-06 02:13:58 EST",
+      "event": "clicked",
+      "purpose": "place-mode",
+      "text": "Click page to place"
+    },
+    {
+      "ts": "2026-12-06 02:14:03 EST",
+      "event": "place-notes",
+      "notes": [
+        "name",
+        "add_click=fields-group",
+        "place-mode",
+        "canvases=3",
+        "clicked-canvas-0-180x54",
+        "clicked-canvas-1-180x54",
+        "clicked-canvas-2-893x1156",
+        "no-unplaced-warning"
+      ]
+    },
+    {
+      "ts": "2026-12-06 02:14:03 EST",
+      "event": "clicked",
+      "purpose": "download-signed",
+      "text": "Download Signed PDF"
+    },
+    {
+      "ts": "2026-12-06 02:14:13 EST",
+      "event": "prem-after-download",
+      "got": "NO DOWNLOAD",
+      "dialog": false,
+      "buttons": null,
+      "unplaced": true
+    },
+    {
+      "ts": "2026-12-06 02:14:22 EST",
+      "event": "captured",
+      "label": "zero-desktop",
+      "has_dialog": false,
+      "buttons": null,
+      "overlaps": [],
+      "midnight": false,
+      "used_up": false
+    },
+    {
+      "ts": "2026-12-06 02:14:27 EST",
+      "event": "resume-open",
+      "strips": [
+        "Trial: 2 uses/day \u00b7 0 remaining today"
+      ]
+    },
+    {
+      "ts": "2026-12-06 02:14:27 EST",
+      "event": "resume-download-btns",
+      "texts": [
+        "Download Word (.docx)",
+        "Download PDF"
+      ]
+    },
+    {
+      "ts": "2026-12-06 02:14:59 EST",
+      "event": "resume-after",
+      "got": "NO DOWNLOAD (TimeoutError)",
+      "dialog": false
+    }
+  ]
+}

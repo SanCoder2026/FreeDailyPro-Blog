@@ -1,0 +1,31 @@
+{
+  "strips": [
+    "Trial: 10 uses/day \u00b7 0 remaining today"
+  ],
+  "parsed": {
+    "remaining_strip": 0,
+    "usageToday": 10,
+    "fdp-usage-v1": {
+      "allowed": false,
+      "usageToday": 10,
+      "limit": 10,
+      "isPro": false,
+      "isAdmin": false,
+      "tier": "professional",
+      "day": "2026-12-6",
+      "scope": "dev:9f50d212-2edd-48d2-8ff5-e433b46a85af"
+    },
+    "storage_keys": [
+      "fdp-days-v1",
+      "fdp-usage-v1",
+      "fdp-device-id"
+    ]
+  },
+  "storage": {
+    "fdp-days-v1": "{\"n\":1,\"last\":\"2026-12-06\"}",
+    "fdp-usage-v1": "{\"allowed\":false,\"usageToday\":10,\"limit\":10,\"isPro\":false,\"isAdmin\":false,\"tier\":\"professional\",\"day\":\"2026-12-6\",\"scope\":\"dev:9f50d212-2edd-48d2-8ff5-e433b46a85af\"}",
+    "fdp-device-id": "9f50d212-2edd-48d2-8ff5-e433b46a85af"
+  },
+  "url": "https://www.freedailypro.com/tool/merge-pdf",
+  "ts": "2026-12-06 02:09:12 EST"
+}

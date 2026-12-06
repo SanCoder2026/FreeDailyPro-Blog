@@ -1,0 +1,27 @@
+{"ts": "2026-12-06 02:16:02 EST", "event": "open", "strips": ["Trial: 2 uses/day · 0 remaining today"]}
+{"ts": "2026-12-06 02:16:06 EST", "event": "clicked", "purpose": "place-mode", "text": "Click page to place"}
+{"ts": "2026-12-06 02:16:07 EST", "event": "canvases", "info": {"cans": [{"w": 180, "h": 54, "x": 866, "y": -15.234375, "top": -15.234375, "bottom": 38.765625}, {"w": 180, "h": 54, "x": 866, "y": 154.359375, "top": 154.359375, "bottom": 208.359375}, {"w": 893.984375, "h": 1156.9375, "x": 236, "y": 552.359375, "top": 552.359375, "bottom": 1709.296875}], "innerH": 900, "innerW": 1366, "headerH": 80}}
+{"ts": "2026-12-06 02:16:07 EST", "event": "click-target", "box": {"x": 638.29296875, "y": 110, "r": {"x": 236, "y": -126.640625, "w": 893.984375, "h": 1156.9375}, "innerH": 900}}
+{"ts": "2026-12-06 02:16:08 EST", "event": "after-place", "unplaced": false, "fieldish": ["Signature", "Signature", "Alex Rivera", "Alex Rivera", "Alex Rivera", "Alex Rivera", "Alex Rivera", "Alex Rivera"]}
+{"ts": "2026-12-06 02:16:09 EST", "event": "clicked", "purpose": "download-signed", "text": "Download Signed PDF"}
+{"ts": "2026-12-06 02:16:14 EST", "event": "no-download", "err": "TimeoutError"}
+{"ts": "2026-12-06 02:16:16 EST", "event": "dialog-count", "n": 1}
+{"ts": "2026-12-06 02:16:16 EST", "event": "paywall-text-in-body"}
+{"ts": "2026-12-06 02:16:16 EST", "event": "sign-dlg", "dlg": {"text": "WE VALUE YOUR USAGE\nToday's trial uses are done\n\nYour input stays where it is, but downloading needs a pass. You've used today's 2 Premium trial uses (shared by all Premium Applications). To keep going, activate a plan: Monthly for $9.99, or a Day Pass for $3. Either pass also unlocks every Professional Tool and removes the “Created with FreeDailyPro.com” mark from your PDFs and images.\n\nMonthly pass — $9.99/month\n\nUsing it more than 3 days a month? Monthly costs less.\n\nBuy Day Pass — $3\nHave an access code?\n\nWorkflow Products (Book Writing Toolbox, Event Suite, Seller Studio, Legal Production Desk, File Conversion Studio, Brand Studio, Landlord Desk, Document Operations Desk, Print & Publication Studio, Freelancer Desk and HR Desk) have their own pricing and are not included in the Day Pass or the monthly plan.\n\nNot today? Tell us why (optional, anonymous)\nNot now\nClose", "buttons": ["Monthly pass — $9.99/month", "Buy Day Pass — $3", "Have an access code?", "Not today? Tell us why (optional, anonymous)", "Not now", "Close"]}}
+{"ts": "2026-12-06 02:16:24 EST", "event": "dialog-count", "n": 1}
+{"ts": "2026-12-06 02:16:24 EST", "event": "paywall-text-in-body"}
+{"ts": "2026-12-06 02:16:25 EST", "event": "captured", "label": "zero-desktop-v2", "has_dialog": true, "buttons": ["Monthly pass — $9.99/month", "Buy Day Pass — $3", "Have an access code?", "Not today? Tell us why (optional, anonymous)", "Not now", "Close"], "overlaps": []}
+{"ts": "2026-12-06 02:16:30 EST", "event": "open", "strips": ["Trial: 2 uses/day · 0 remaining today"]}
+{"ts": "2026-12-06 02:16:34 EST", "event": "clicked", "purpose": "place-mode", "text": "Click page to place"}
+{"ts": "2026-12-06 02:16:34 EST", "event": "canvases", "info": {"cans": [{"w": 180, "h": 54, "x": 70, "y": -272.046875, "top": -272.046875, "bottom": -218.046875}, {"w": 180, "h": 54, "x": 70, "y": 61.546875, "top": 61.546875, "bottom": 115.546875}, {"w": 355.984375, "h": 460.703125, "x": 17, "y": 527.546875, "top": 527.546875, "bottom": 988.25}], "innerH": 844, "innerW": 390, "headerH": 80}}
+{"ts": "2026-12-06 02:16:35 EST", "event": "click-target", "box": {"x": 177.19296875, "y": 231.546875, "r": {"x": 17, "y": 191.546875, "w": 355.984375, "h": 460.703125}, "innerH": 844}}
+{"ts": "2026-12-06 02:16:36 EST", "event": "after-place", "unplaced": false, "fieldish": ["Signature", "Signature", "Alex Rivera", "Alex Rivera", "Alex Rivera", "Alex Rivera", "Alex Rivera", "Alex Rivera"]}
+{"ts": "2026-12-06 02:16:36 EST", "event": "clicked", "purpose": "download-signed", "text": "Download Signed PDF"}
+{"ts": "2026-12-06 02:16:42 EST", "event": "no-download", "err": "TimeoutError"}
+{"ts": "2026-12-06 02:16:44 EST", "event": "dialog-count", "n": 1}
+{"ts": "2026-12-06 02:16:44 EST", "event": "paywall-text-in-body"}
+{"ts": "2026-12-06 02:16:44 EST", "event": "mobile-dlg", "which": "sign", "dlg": true}
+{"ts": "2026-12-06 02:16:54 EST", "event": "dialog-count", "n": 1}
+{"ts": "2026-12-06 02:16:54 EST", "event": "paywall-text-in-body"}
+{"ts": "2026-12-06 02:16:54 EST", "event": "captured", "label": "zero-mobile", "has_dialog": true, "buttons": ["Monthly pass — $9.99/month", "Buy Day Pass — $3", "Have an access code?", "Not today? Tell us why (optional, anonymous)", "Not now", "Close"], "overlaps": []}
+{"ts": "2026-12-06 02:16:54 EST", "event": "wrote", "path": "/workspace/freedailypro-growth-orchestrator/conversion-packages/2026-12-06-zero-trial-paywall/evidence/premium/premium-retry.json"}
