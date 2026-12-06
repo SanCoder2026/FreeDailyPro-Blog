@@ -1,0 +1,21 @@
+Sent: 2026-12-06 05:43 ET
+
+Sent: 2026-12-06 05:42 ET
+
+# FIXES — #222 HTML Email Builder (newsletter-email-builder) (Premium: 2 trial uses/day, $3 day pass, $9.99/month)
+
+One row per defect. The evidence paths are relative to this folder.
+
+| # | Sev | Page/URL | Steps | Expected | Actual | Suggested fix |
+|---|---|---|---|---|---|---|
+| 1 | P1 | https://www.freedailypro.com/tool/newsletter-email-builder | Guest at 0 remaining uses. Leave the preview visible, close any dialog, then press Ctrl+P. | The cap dialog opens (2 uses, $3, $9.99), as it does for Copy HTML, HTML, Plain text, ZIP and Back up. | No cap dialog opens; the print sheet shows only the print-guard sentence (evidence/playwright-print-at0.pdf, sha256 9f07dc197522e53cb1cfefbaf1b64b518998fbabd8b34acd5fa74ca8258fd957). There is no on-page Print button. | Add a KeyP / beforeprint handler that opens the cap dialog at 0. |
+| 2 | P1 | https://www.freedailypro.com/tool/newsletter-email-builder (ToolPage print-guard) | Same guest at 0. Trigger print or read the injected `data-print-guard` style. | The guard quotes a $3 day pass, the Premium price. | It quotes $1: “Get a $1 day pass at freedailypro.com to print this.” (analysis/print-guard-snippet.txt). Same string as the #212–#215 Premium defect. | Quote $3 when the tool is Premium and $1 when it is Professional. |
+| 3 | P2 | https://www.freedailypro.com/tool/newsletter-email-builder (Button block) | Set Brand colour to #112233 and Accent colour to #FFAA00. Add a Button with a https:// link. Read the preview HTML. | The button cell uses the Accent colour (or a documented rule). | `emailBuilder.ts` calls `btn(label, url, accent === brand ? brand : brand)`, so the button is always brand. analysis/html-audit.json, case accent_button. | Pass `accent` into `btn` for the Button block. Add a unit test. |
+| 4 | P2 | https://www.freedailypro.com/tool/newsletter-email-builder (Add a block) | Remove the Header block. Open Add a block. | Header can be added again. | The Add list has no Header type (`TYPES` in EmailBuilder.tsx). evidence afterRemoveHeader in now/px222-results.json. | Add Header to `TYPES`. |
+| 5 | P2 | https://www.freedailypro.com/blog/newsletter-email-builder and the tool page | Open the blog URL and look for a walkthrough video. | A guide exists and states 2 trial uses/day and $3 / $9.99; a current walkthrough is embedded if the catalog expects one. | Blog 404. No YouTube embed (catalog has_video: n, has_blog_post: n). | Publish a guide with the prices and consider a walkthrough of blocks, the checker, Copy HTML and hosted images. |
+| 6 | P2 | https://www.freedailypro.com/tool/newsletter-email-builder (JSON-LD SoftwareApplication) | View the page source and read the Offer. | It states the $3 day pass and 2 trial uses as well as $9.99/month. | Only $9.99 is listed. | Add the day-pass Offer and the trial-use text. |
+| 7 | P2 | https://www.freedailypro.com/es/tool/newsletter-email-builder | Open /es. | The tool UI and H1 are in Spanish. | H1, Subject line, blocks, Copy HTML and FAQs stay in English. The trial strip is translated (`Prueba: 2 usos/día`). evidence/locale-es.png. | Translate the tool strings. |
+| 8 | P2 | https://www.freedailypro.com/tool/newsletter-email-builder | Load at 320 and 360 px width. | No horizontal overflow. | scrollWidth is 329 at 320 px and 377 at 360 px. 390 is clean. evidence/mobile-320.png, mobile-360.png. | Constrain the trial strip / header. |
+| 9 | P2 | https://www.freedailypro.com/tool/newsletter-email-builder (footer lint) | Clear Postal address and Unsubscribe, then read Checks. | Marketing-email rules are hard to miss. | Both are Checks only. The footer falls back to “reply and ask to be removed.” | Consider raising an empty address + empty unsubscribe to a Fix, and keep the default `{{unsubscribe_url}}`. |
+
+GATED (not defects): official Copy HTML / HTML download from 2 to 1 is unverified because all 5 guest hunt contexts (plus the product, copy-at-0 and Firefox windows) opened at 0 (device ids are in the REPORT). WebKit / iPhone was not run on this box. The typo set was not applicable (no typable numeric width/padding fields). Missing VML buttons, dark-mode CSS, `dir`, and ESP file import are documented or unclaimed completeness gaps — see the C35 table in the REPORT.
