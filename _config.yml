@@ -1,0 +1,8 @@
+# Keep large working folders out of the published GitHub Pages site.
+# They stay in the repo (Grok and Claude read them through git); they are just not published.
+# Pages rejects a published site over about 1 GB; the repo is about 3.4 GB.
+exclude:
+  - Agent/claude-grok
+  - x-media
+  - "*.mp4"
+  - "*.zip"
